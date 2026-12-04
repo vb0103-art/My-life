@@ -1,0 +1,92 @@
+/* Live Finland trip dashboard */
+.trip-dashboard{display:grid;gap:13px;margin:14px 0 18px}
+.td-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 23px;border-radius:22px;background:linear-gradient(120deg,#102f38,#176b5b 62%,#52658b);color:#fff;box-shadow:0 12px 28px rgba(16,57,59,.12)}
+.td-eyebrow{font-size:10px;letter-spacing:.17em;font-weight:850;color:rgba(255,255,255,.72)}
+.td-date{font-size:25px;font-weight:900;letter-spacing:-.04em;margin-top:5px}
+.td-place{font-size:13px;color:rgba(255,255,255,.82);margin-top:2px}
+.td-count{flex:0 0 auto;padding:8px 11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:850}
+.td-weather{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:17px 19px;border:1px solid #dcebe4;border-radius:19px;background:linear-gradient(115deg,#f0f7f3,#f4f5fa)}
+.td-weather-main{display:flex;align-items:center;gap:12px}.td-weather-icon{font-size:30px}.td-weather-label{font-size:12px;color:#61756d;font-weight:750}.td-temp{font-size:27px;line-height:1.2;font-weight:900;color:#173d39;letter-spacing:-.05em}
+.td-weather-meta{grid-column:1/-1;font-size:12px;color:#65756e}
+.td-refresh{grid-column:2;grid-row:1/2;border:1px solid #cfe0d8;border-radius:999px;background:#fff;color:#176b5b;padding:9px 12px;font-size:11px;font-weight:800}
+.td-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.td-card{min-width:0;padding:17px 18px;border:1px solid rgba(28,91,75,.11);border-radius:19px;background:#fff;box-shadow:0 6px 22px rgba(21,61,51,.045)}
+.td-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;letter-spacing:.08em;font-weight:900;color:#698078}
+.td-card-top span:last-child{letter-spacing:0;color:#23806c}
+.td-card h2{margin:12px 0 7px!important;font-size:18px!important;color:#173d39!important;display:block!important}
+.td-card h2:after{display:none!important}
+.td-card p{min-height:42px;margin:0 0 13px;color:#697770;font-size:12px;line-height:1.6}
+.td-action{display:inline-flex;align-items:center;gap:7px;color:#176b5b;text-decoration:none;font-size:12px;font-weight:900}
+.td-cloud{margin:-2px 0 12px;padding:9px 10px;border-radius:11px;background:#eff6f2;color:#276252;font-size:12px;font-weight:800}
+.td-tools .td-tool-links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}
+.td-tool-links a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 5px;border:1px solid #e4ece7;border-radius:12px;background:#fbfdfb;color:#315d50;text-decoration:none;text-align:center;font-size:11px;font-weight:800}
+.td-check-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.td-check-list label{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;background:#f7f9f6;color:#42574e;font-size:12px;font-weight:700}
+.td-check-list input{width:17px;height:17px;accent-color:#197b68;flex:0 0 auto}
+.td-offline{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border:1px dashed #c8dcd2;border-radius:14px;background:#f6faf7;color:#63756d;font-size:11px;line-height:1.55}
+.td-offline b{color:#315d50}.td-offline-dot{width:8px;height:8px;margin-top:4px;border-radius:50%;background:#299879;flex:0 0 auto}
+@media(max-width:650px){.td-head{padding:19px 17px}.td-date{font-size:22px}.td-count{font-size:10px;padding:7px 9px}.td-grid{grid-template-columns:1fr}.td-card p{min-height:0}.td-tools .td-tool-links{grid-template-columns:repeat(2,1fr)}.td-check-list{grid-template-columns:1fr}.td-weather{padding:15px}.td-refresh{font-size:10px}}
+
+
+/* Main page: glanceable, mobile-first layout */
+.topbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;padding:8px 0 11px;overscroll-behavior-x:contain}
+.topbar::-webkit-scrollbar{display:none}
+.topbar .nav{flex:0 0 auto;padding:9px 13px;font-size:13px}
+.hero{padding:21px 23px;margin:7px 0 12px;border-radius:20px}
+.hero h1{font-size:25px;letter-spacing:-.04em}
+.hero p{font-size:13px;line-height:1.5}
+.hero .chips{display:none}
+.trip-dashboard{display:flex;flex-direction:column;gap:10px;margin:12px 0 17px}
+.td-head{order:0;padding:20px 21px;border-radius:20px}
+.td-weather{order:1}
+.td-grid{display:contents}
+.td-agenda{order:2;border-color:#d8e9e0;background:linear-gradient(135deg,#fff 0%,#f4faf6 100%)}
+.td-tools{order:3}
+.td-aurora{order:4}
+.td-offline{order:5}
+.td-agenda h2{font-size:21px!important}
+.td-agenda p{font-size:13px;min-height:0}
+.td-card{padding:17px 18px}
+.td-tools .td-tool-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.td-tool-links a{min-height:58px;padding:9px 7px;font-size:12px;line-height:1.35}
+.trip-dashboard .td-card-top{font-size:10px}
+@media(max-width:650px){
+ .wrap{padding:10px 12px 42px}
+ .hero{padding:18px 17px}
+ .hero h1{font-size:22px}
+ .hero p{font-size:12px}
+ .td-head{padding:18px 16px}
+ .td-date{font-size:22px}
+ .td-weather{grid-template-columns:1fr auto}
+ .td-tools .td-tool-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .td-tool-links a{min-height:54px}
+ .td-agenda h2{font-size:20px!important}
+}
+
+/* Simplified dashboard header: trip identity stays subtle, today's plan leads */
+.td-head{padding:7px 2px 10px!important;border-radius:0!important;background:transparent!important;color:#244c43!important;box-shadow:none!important;border-bottom:1px solid #e3ebe5}
+.td-eyebrow{font-size:10px!important;letter-spacing:.14em!important;color:#71857b!important}
+.td-date{margin-top:2px!important;font-size:20px!important;color:#214c42!important}
+.td-place{font-size:12px!important;color:#748078!important}
+.td-count{border:1px solid #dce8df!important;background:#f3f7f2!important;color:#426b5b!important}
+.td-agenda{padding:20px!important;border:1px solid #d5e6dc!important;background:linear-gradient(135deg,#fff 0%,#f0f8f2 100%)!important;box-shadow:0 8px 24px rgba(31,79,60,.07)!important}
+.td-agenda .td-card-top{font-size:11px!important;color:#3c7862!important}
+.td-agenda h2{font-size:22px!important;margin-top:10px!important}
+
+
+/* Keep the current date and today's itinerary together in one card */
+.td-head{display:none!important}
+.td-agenda{order:1!important}
+.trip-dashboard>.td-weather{order:2!important}
+.td-agenda-date{margin:10px 0 3px}
+.td-agenda-date .td-date{margin:0!important;font-size:22px!important;line-height:1.3;color:#214c42!important}
+.td-agenda-date .td-place{margin-top:3px;font-size:12px;color:#748078}
+.td-agenda .td-card-top .td-count{padding:6px 9px;font-size:10px}
+@media(max-width:650px){.td-agenda-date .td-date{font-size:21px!important}}
+
+/* Santa Claus Village snow + aurora hero artwork */
+.hero{background-image:linear-gradient(90deg,rgba(5,24,43,.58),rgba(5,24,43,.12)),url('santa-village-aurora.webp')!important;background-size:cover!important;background-position:center 48%!important;}
+.hero:before{opacity:.24}
+.hero h1,.hero p{text-shadow:0 2px 12px rgba(0,0,0,.48)!important}
+
+.td-weather-detail{grid-column:1/-1;justify-self:start;color:#176b5b;text-decoration:none;font-size:12px;font-weight:900;padding-top:1px}.td-weather-detail:after{content:' · Windy 실시간 지도/예보'}

@@ -5,6 +5,14 @@
   "end": "2026-11-28",
   "days": [
     {
+      "date": "2026-11-20",
+      "items": [
+        "여행 시작",
+        "원본 상세 일정 없음"
+      ],
+      "events": []
+    },
+    {
       "date": "2026-11-21",
       "items": [
         "🇫🇮 11/21 · Helsinki",
@@ -504,13 +512,131 @@
   "stays": [
     {
       "name": "Hotel Aakenus",
+      "city": "로바니에미",
       "date": "11.22–11.24",
-      "note": "로바니에미 · 2박"
+      "nights": 2,
+      "amount": 460000,
+      "address": "Koskikatu 47, 96100 Rovaniemi, Finland",
+      "checkin": "18:00",
+      "checkout": "11:00",
+      "room": "Double Room / Room Standard",
+      "note": "성인 2명 · 조식 포함 · 주차 가능 · 체크인 전 짐 보관 확인",
+      "cancel": "2026.10.31 23:59까지 무료 취소, 이후 환불 불가"
     },
     {
       "name": "Saariselkä Villas",
+      "city": "사리셀카",
       "date": "11.24–11.27",
-      "note": "사리셀카 · 3박"
+      "nights": 3,
+      "amount": 824260,
+      "address": "Koivupolku 1, 99830 Inari, Finland",
+      "checkin": "15:00",
+      "checkout": "12:00",
+      "room": "Studio",
+      "note": "성인 2명 · 최종 청소, 침대 린넨 및 수건 포함",
+      "website": "https://www.saariselkavillas.fi/"
+    },
+    {
+      "name": "Scandic Grand Central Helsinki",
+      "city": "헬싱키",
+      "date": "11.27–11.28",
+      "nights": 1,
+      "amount": 213062,
+      "address": "Vilhonkatu 13, 00100 Helsinki, Finland",
+      "checkin": "16:00",
+      "checkout": "12:00",
+      "room": "객실 1개",
+      "note": "세금 포함 · 금연 객실, 큰 침대, 짐 보관 요청",
+      "cancel": "환불 및 변경 불가",
+      "website": "https://www.scandichotels.com/en/hotels/scandic-grand-central-helsinki"
     }
-  ]
+  ],
+  "expenses": [
+    {
+      "title": "인천 ↔ 헬싱키 항공권",
+      "amount": 3533968,
+      "payer": "각자",
+      "category": "항공",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "Helsinki → Rovaniemi",
+      "amount": 378826,
+      "payer": "동행인",
+      "category": "교통",
+      "eur": 259,
+      "settled": true
+    },
+    {
+      "title": "Ivalo → Helsinki",
+      "amount": 478000,
+      "payer": "동행인",
+      "category": "항공",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "Rovaniemi 숙소 · 2박",
+      "amount": 460000,
+      "payer": "본인",
+      "category": "숙소",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "Saariselkä Villas · 3박",
+      "amount": 824260,
+      "payer": "본인",
+      "category": "숙소",
+      "eur": 540,
+      "settled": true
+    },
+    {
+      "title": "오로라 사냥 사진 촬영 투어",
+      "amount": 416902,
+      "payer": "동행인",
+      "category": "체험",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "허스키 사파리 5km",
+      "amount": 418911,
+      "payer": "동행인",
+      "category": "체험",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "Scandic Grand Central Helsinki",
+      "amount": 213062,
+      "payer": "본인",
+      "category": "숙소",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "현지 카드 사용",
+      "amount": 691390,
+      "payer": "카드 결제",
+      "category": "현지 지출",
+      "eur": null,
+      "settled": true
+    },
+    {
+      "title": "현지 현금 지출",
+      "amount": 950723,
+      "payer": "현금",
+      "category": "현지 지출",
+      "eur": 650,
+      "settled": true
+    }
+  ],
+  "exchange": {
+    "rate": 1462.65,
+    "date": "2026-11-27",
+    "source": "원본 비용 정산 페이지 · ECB",
+    "convertedEUR": 909
+  }
 }

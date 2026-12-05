@@ -13,3 +13,25 @@ nav{background:#111a2bef;backdrop-filter:blur(18px);border-color:#344361;gap:6px
 #sections{background:#0b1020ed;backdrop-filter:blur(12px)}.route-stop{border-color:#779bd5}.route-stop:before{background:#8ab4ff}.day-link{background:#21304a}.event time,a{color:#9ac7ff}
 @media(max-width:390px){main{padding-left:13px;padding-right:13px}article{padding:17px}#moneyLegend p{font-size:12px}#moneyModes button{padding:9px 5px}.overview-grid article{padding:12px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Light Aurora — clean white dashboard */
+:root{color-scheme:light;--bg:#f4f7fc;--panel:#fff;--line:#e1e7f0;--accent:#087e70;--blue:#3268ce;--violet:#7953c6;--amber:#a76815}
+body{background:radial-gradient(ellipse at 90% 0%,#e0eaff,transparent 45%),var(--bg);color:#17243a}
+main>small{color:#087e70}small,.muted{color:#64748b}
+article{background:#fff;border-color:#e1e7f0;box-shadow:0 6px 24px #263b6210}
+.hero{background:radial-gradient(ellipse at 95% 5%,#dfd5ff,transparent 65%),linear-gradient(135deg,#d8f5ef,#e2edff 65%,#eee7ff);border-color:#d5e2f0;color:#17243a}
+.hero small{color:#42628a}.hero p{color:#465d78}.hero .amount{color:#17243a}
+button{background:#edf2fa;color:#304768;border-color:#dce5f1}button.active{background:#2468d5;color:white;border-color:transparent}form>button:last-of-type{background:#087e70;color:white}
+input,textarea,select{background:#f8faff;color:#17243a;border-color:#d9e2ef}
+#tiles button:nth-child(1){background:linear-gradient(135deg,#e0efff,#f1f7ff);border-color:#d0e2fa;color:#245caa}
+#tiles button:nth-child(2){background:linear-gradient(135deg,#d9f6ec,#effbf7);border-color:#c9eade;color:#087e70}
+#tiles button:nth-child(3){background:linear-gradient(135deg,#f6e2f1,#fff4fa);border-color:#efd4e8;color:#9a477d}
+#tiles button:nth-child(4){background:linear-gradient(135deg,#fff0d2,#fff9ed);border-color:#f1e0bd;color:#a76815}
+.overview-grid article:nth-child(1){background:#f1fcf8}.overview-grid article:nth-child(2){background:#f2f7ff}.overview-grid article:nth-child(3){background:#f8f4ff}.overview-grid article:nth-child(4){background:#fffbf1}
+#moneyModes{background:#ffffff80}#moneyBar{background:#e7edf5!important}#moneyBar>div+div{border-left:2px solid white}#moneyLegend p:last-child{color:#64748b}
+#moneyForm h3{background:#edf3fc;color:#304768}#moneyForm label{color:#475569}#projection>div{border-bottom-color:#e1e7f0}#goals p{background:#f1f5fb}
+nav{background:#fffffff2;border-color:#e1e7f0;box-shadow:0 -5px 22px #263b6210}nav button{color:#64748b}nav button.active{background:#e8f1ff;color:#245caa;border-color:#d6e5ff}
+#sections{background:#f4f7fcee}.day-link,.event button{background:#edf3fc;color:#304768}.event{border-bottom-color:#e1e7f0}.event time,a{color:#3268ce}.event p{color:#64748b}
+.route-stop{border-color:#8ab4ff}.route-stop:before{background:#3268ce}
+dialog{background:white!important;color:#17243a!important;border-color:#d9e2ef!important}dialog::backdrop{background:#17243a66}
+#projection>div>div:nth-child(2),#expenseRows>div{border-color:#e1e7f0!important}#projection>div>div:nth-child(2){background:#e7edf5!important}

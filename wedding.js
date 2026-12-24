@@ -7,7 +7,35 @@ function cleanPlan(p){
  if(!p||!Array.isArray(p.items)||!Array.isArray(p.tasks))throw Error('invalid plan');
  return {date:validDate(p.date),contractDate:validDate(p.contractDate),agency:cleanText(p.agency,100),venue:cleanText(p.venue,100),deposit:cash(p.deposit),paid:p.paid===true,depositItem:Number.isInteger(p.depositItem)&&p.depositItem>=0&&p.depositItem<Math.min(p.items.length,100)&&p.items[p.depositItem]?.status==='계약'?p.depositItem:-1,depositPaidDate:validDate(p.depositPaidDate),items:p.items.slice(0,100).map(x=>({name:cleanText(x.name,100),vendor:cleanText(x.vendor,100),amount:cash(x.amount),status:['계약','예상','미정','서비스'].includes(x.status)?x.status:'미정',detail:cleanText(x.detail),paidAmount:cash(x.paidAmount),paidDate:validDate(x.paidDate),dueDate:validDate(x.dueDate)})),notes:cleanText(p.notes,3000),tasks:p.tasks.slice(0,100).map(x=>({name:cleanText(x.name,150),when:cleanText(x.when,100),done:x.done===true}))};
 }
+
+function mergeWeddingHash(state,save){
+ const prefix='#wedding-merge=';
+ const clear=()=>history.replaceState(null,'',location.pathname+location.search);
+ try{
+  const raw=location.hash.slice(prefix.length);if(raw.length>60000)throw Error('oversize');
+  const decoded=raw.startsWith('b64.')?new TextDecoder().decode(Uint8Array.from(atob(raw.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))):decodeURIComponent(raw);
+  const payload=JSON.parse(decoded),id=cleanText(payload.id,100);
+  if(!id||!payload.plan)throw Error('invalid merge');
+  const incoming=cleanPlan(payload.plan),old=state.weddingPlan??emptyPlan();
+  if((old.mergeIds||[]).includes(id)){alert('이미 등록된 계약입니다. 기존 기록은 그대로 유지됩니다.');clear();return true;}
+  const normalized=x=>String(x??'').replace(/\s+/g,'').toLowerCase();
+  const exact=(a,b)=>normalized(a.name)===normalized(b.name)&&normalized(a.vendor)===normalized(b.vendor);
+  const additions=incoming.items.filter(x=>!old.items.some(y=>exact(x,y)));
+  const duplicateVendor=incoming.items.some(x=>x.vendor&&old.items.some(y=>normalized(y.vendor)===normalized(x.vendor)));
+  const incomingPaid=sum(additions,x=>cash(x.paidAmount));
+  const oldDepositWarning=old.paid&&cash(old.deposit)===incomingPaid&&incomingPaid>0;
+  const warnings=[duplicateVendor?'같은 업체 기록이 이미 있습니다. 동일한 항목은 건너뛰지만 기존에 합산 입력한 비용이 있으면 중복될 수 있어요.':'',oldDepositWarning?'기존 계약금과 새 지불액이 같은 금액입니다. 동일 결제라면 취소하고 기존 기록을 먼저 확인하세요.':'',old.date&&incoming.date&&old.date!==incoming.date?'기존 예식일 '+old.date+'을 '+incoming.date+'로 변경합니다.':'',old.venue&&incoming.venue&&old.venue!==incoming.venue?'웨딩홀 정보를 '+incoming.venue+'로 변경합니다.':''].filter(Boolean);
+  if(!confirm('결혼 계약을 기존 계획에 추가할까요?\n\n'+(incoming.venue||'')+' '+(incoming.date||'')+'\n새 비용 '+additions.length+'건, 동일 항목 건너뛰기 '+(incoming.items.length-additions.length)+'건\n새 지불액 '+incomingPaid.toLocaleString('ko-KR')+'원\n기존 비용·스드메·일정·계약금은 보존합니다.'+(warnings.length?'\n\n확인: '+warnings.join('\n'):''))){clear();return true;}
+  const newTasks=incoming.tasks.filter(x=>!old.tasks.some(y=>normalized(y.name)===normalized(x.name)));
+  const merged={...old,date:incoming.date||old.date,venue:incoming.venue||old.venue,contractDate:old.contractDate||incoming.contractDate,agency:old.agency||incoming.agency,items:[...old.items,...additions],tasks:[...old.tasks,...newTasks],notes:[old.notes,incoming.notes].filter(Boolean).join('\n\n'),mergeIds:[...(old.mergeIds||[]),id]};
+  state.weddingPlan=merged;
+  if(!save()){state.weddingPlan=old;return true;}
+  clear();alert('계약을 추가했습니다. 비용 및 잔금 현황에서 확인하세요.');return true;
+ }catch(e){alert('계약을 가져오지 못했습니다. 기존 계획은 유지됩니다.');return true;}
+}
+
 export function importWeddingHash(state,save){
+ if(location.hash.startsWith('#wedding-merge='))return mergeWeddingHash(state,save);
  const prefix='#wedding-import=';
  if(!location.hash.startsWith(prefix))return false;
  try{

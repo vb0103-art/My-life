@@ -20,14 +20,23 @@ function mergeWeddingHash(state,save){
   if((old.mergeIds||[]).includes(id)){alert('이미 등록된 계약입니다. 기존 기록은 그대로 유지됩니다.');clear();return true;}
   const normalized=x=>String(x??'').replace(/\s+/g,'').toLowerCase();
   const exact=(a,b)=>normalized(a.name)===normalized(b.name)&&normalized(a.vendor)===normalized(b.vendor);
-  const additions=incoming.items.filter(x=>!old.items.some(y=>exact(x,y)));
+  const placeholder=x=>x.status==='미정'&&!cash(x.amount)&&!cash(x.paidAmount)&&(!normalized(x.vendor)||normalized(x.vendor)==='업체미정');
+  const items=old.items.map(x=>({...x})), additions=[], updates=[];
+  for(const x of incoming.items){
+   const existing=items.findIndex(y=>exact(x,y)&&!placeholder(y));if(existing>=0)continue;
+   const i=items.findIndex(y=>normalized(x.name)===normalized(y.name)&&placeholder(y));
+   if(i>=0){items[i]={...items[i],...x,detail:[items[i].detail,x.detail].filter(Boolean).join('\n')};updates.push(x)}
+   else{items.push(x);additions.push(x)}
+  }
+  const changed=[...updates,...additions];
   const duplicateVendor=incoming.items.some(x=>x.vendor&&old.items.some(y=>normalized(y.vendor)===normalized(x.vendor)));
-  const incomingPaid=sum(additions,x=>cash(x.paidAmount));
+  const incomingPaid=sum(changed,x=>cash(x.paidAmount));
   const oldDepositWarning=old.paid&&cash(old.deposit)===incomingPaid&&incomingPaid>0;
   const warnings=[duplicateVendor?'같은 업체 기록이 이미 있습니다. 동일한 항목은 건너뛰지만 기존에 합산 입력한 비용이 있으면 중복될 수 있어요.':'',oldDepositWarning?'기존 계약금과 새 지불액이 같은 금액입니다. 동일 결제라면 취소하고 기존 기록을 먼저 확인하세요.':'',old.date&&incoming.date&&old.date!==incoming.date?'기존 예식일 '+old.date+'을 '+incoming.date+'로 변경합니다.':'',old.venue&&incoming.venue&&old.venue!==incoming.venue?'웨딩홀 정보를 '+incoming.venue+'로 변경합니다.':''].filter(Boolean);
-  if(!confirm('결혼 계약을 기존 계획에 추가할까요?\n\n'+(incoming.venue||'')+' '+(incoming.date||'')+'\n새 비용 '+additions.length+'건, 동일 항목 건너뛰기 '+(incoming.items.length-additions.length)+'건\n새 지불액 '+incomingPaid.toLocaleString('ko-KR')+'원\n기존 비용·스드메·일정·계약금은 보존합니다.'+(warnings.length?'\n\n확인: '+warnings.join('\n'):''))){clear();return true;}
-  const newTasks=incoming.tasks.filter(x=>!old.tasks.some(y=>normalized(y.name)===normalized(x.name)));
-  const merged={...old,date:incoming.date||old.date,venue:incoming.venue||old.venue,contractDate:old.contractDate||incoming.contractDate,agency:old.agency||incoming.agency,items:[...old.items,...additions],tasks:[...old.tasks,...newTasks],notes:[old.notes,incoming.notes].filter(Boolean).join('\n\n'),mergeIds:[...(old.mergeIds||[]),id]};
+  if(!confirm('결혼 계약을 기존 계획에 반영할까요?\n\n'+(incoming.venue||'')+' '+(incoming.date||'')+'\n미정 항목 채우기 '+updates.length+'건, 새 비용 '+additions.length+'건, 동일 항목 건너뛰기 '+(incoming.items.length-changed.length)+'건\n새 지불액 '+incomingPaid.toLocaleString('ko-KR')+'원\n기존 비용·스드메·일정·계약금은 보존합니다.'+(warnings.length?'\n\n확인: '+warnings.join('\n'):''))){clear();return true;}
+  const tasks=old.tasks.map(x=>({...x}));
+  for(const x of incoming.tasks){const i=tasks.findIndex(y=>normalized(y.name)===normalized(x.name));if(i<0)tasks.push(x);else if(x.done&&!tasks[i].done)tasks[i]={...tasks[i],done:true,when:x.when||tasks[i].when}}
+  const merged={...old,date:incoming.date||old.date,venue:incoming.venue||old.venue,contractDate:old.contractDate||incoming.contractDate,agency:old.agency||incoming.agency,items,tasks,notes:[old.notes,incoming.notes].filter(Boolean).join('\n\n'),mergeIds:[...(old.mergeIds||[]),id]};
   state.weddingPlan=merged;
   if(!save()){state.weddingPlan=old;return true;}
   clear();alert('계약을 추가했습니다. 비용 및 잔금 현황에서 확인하세요.');return true;
@@ -96,7 +105,7 @@ export function renderWedding(el,state,save,render,records){
  '<article class="w-progress"><div class="w-progress-head"><b>납부 진행률</b><strong>'+t.progress+'% · '+t.completed+'/'+t.count+'건 완료</strong></div><div class="w-progress-track" role="progressbar" aria-label="확정 계약 납부 진행률" aria-valuenow="'+t.progress+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+t.progress+'%"></span></div><small>확정 계약 기준 · 납부액 '+money(t.contractPaid)+'</small>'+(due?'<p class="w-next"><b>'+(due.due<today?'기한 경과':'다음 잔금')+'</b> · '+esc(due.x.name)+' · '+esc(due.due)+' · '+money(due.balance)+'</p>':'<p class="w-next">등록된 미납 잔금 예정일이 없습니다.</p>')+'</article>'+
  '<article class="w-card"><div class="w-head"><h3>비용 및 잔금 현황</h3><small>원 단위 · 항목명을 눌러 수정</small></div><div class="w-filters" aria-label="납부 상태 필터">'+['전체','미납·부분','납부 완료'].map((s,i)=>'<button type="button" data-filter="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('')+'</div>'+ (t.unallocated?'<p class="w-hint">기존 납부 계약금 '+money(t.unallocated)+'은 확정 잔금 합계에서 차감했지만 개별 항목에는 아직 배정하지 않았습니다. 아래 설정에서 항목을 지정하면 잔금에 자동 반영돼요.</p>':'')+
  '<div class="w-table-wrap"><table class="w-table"><thead><tr><th scope="col">항목 / 업체</th><th scope="col" style="text-align:right">총 금액</th><th scope="col" style="text-align:right">지불금액 / 지불일</th><th scope="col" style="text-align:right">잔금 / 예정일</th><th scope="col">납부 현황</th><th scope="col">편집</th></tr></thead><tbody>'+rows+depositRow+'</tbody></table></div><p class="w-empty" id="w-empty" '+(rows||depositRow?'hidden':'')+'>표시할 비용 항목이 없습니다.</p>'+
- '<details class="w-add-box"><summary>+ 비용 항목 추가</summary><form id="w-add" class="w-form">'+fields()+'<button class="w-primary">추가</button></form></details></article>'+
+ '<details class="w-add-box"><summary>+ 비용 항목 추가</summary><form id="w-add" class="w-form">'+fields()+'<button class="w-primary">추가</button></form></details><details class="w-add-box"><summary>계약 가져오기</summary><form id="w-import" class="w-form"><label>가져오기 링크 또는 코드<textarea name="code" rows="3" required placeholder="받은 계약 링크 또는 코드를 붙여넣으세요"></textarea></label><button class="w-primary">계약 반영</button></form><small>기존 계약과 기록은 유지됩니다.</small></details></article>'+
  '<article><h3>결혼 준비 일정</h3><div id="w-tasks">'+p.tasks.map((t,i)=>'<div class="w-task"><input type="checkbox" aria-label="'+esc(t.name)+'" data-task="'+i+'" '+(t.done?'checked':'')+'><span class="'+(t.done?'done':'')+'"><b>'+esc(t.name)+'</b><small>'+esc(t.when)+'</small></span><button data-remove="'+i+'" type="button">삭제</button></div>').join('')+'</div><form id="w-task-add"><input name="name" required placeholder="준비할 일"><input name="when" placeholder="날짜 또는 시기"><button>일정 추가</button></form></article>'+
  '<article id="w-settings-card"><h3>결제 및 계약 확인사항</h3><form id="w-settings" class="w-form"><label>예식 예정일<input type="date" name="date" value="'+esc(p.date)+'"></label><label>계약일<input type="date" name="contractDate" value="'+esc(p.contractDate)+'"></label><label>플래너 업체<input name="agency" value="'+esc(p.agency)+'"></label><label>웨딩홀<input name="venue" value="'+esc(p.venue)+'"></label><label>기존 계약금 및 플래닝피 (원)<input name="deposit" type="number" min="0" max="10000000000" value="'+cash(p.deposit)+'"></label><label style="display:flex;align-items:center;gap:8px"><input style="width:20px;min-height:20px" type="checkbox" name="paid" '+(p.paid?'checked':'')+'> 납부 완료</label><label>기존 계약금 지불일<input name="depositPaidDate" type="date" value="'+esc(validDate(p.depositPaidDate))+'"></label><label>기존 계약금 배정<select name="depositItem"><option value="-1">미배정 (확정 합계에서만 차감)</option>'+t.items.filter(r=>r.x.status==='계약').map(r=>'<option value="'+r.i+'" '+(t.allocation===r.i?'selected':'')+'>'+esc(r.x.name)+'</option>').join('')+'</select></label><p class="w-hint">이미 납부한 기존 계약금은 여기에 한 번만 등록하세요. 특정 항목에 배정하면 해당 항목의 지불금액에 자동 포함됩니다.</p><label>결제 일정 / 확인 메모<textarea name="notes" rows="6">'+esc(p.notes)+'</textarea></label><button>저장</button></form><small>이 정보는 기기에만 저장되며 홈의 데이터 관리에서 백업할 수 있어요.</small></article><section id="w-legacy"></section>';
  const finish=()=>{save();render()};
@@ -110,6 +119,7 @@ export function renderWedding(el,state,save,render,records){
   el.querySelectorAll('.w-data-row').forEach(row=>{const s=row.dataset.status;const show=filter===0||filter===1&&['미납','부분 납부','기한 경과'].includes(s)||filter===2&&s==='납부 완료';row.hidden=!show;if(show)count++;else if(row.dataset.index!==undefined)toggle(row.dataset.index,false)});
   el.querySelector('#w-empty').hidden=!!count;
  });
+ el.querySelector('#w-import').onsubmit=e=>{e.preventDefault();let raw=String(fdata(e.target).code||'').trim();const prefix='#wedding-merge=';if(raw.includes(prefix))raw=raw.slice(raw.indexOf(prefix)+prefix.length);if(!raw||(!raw.startsWith('b64.')&&!raw.startsWith('%7B'))){alert('올바른 계약 링크 또는 코드를 붙여넣으세요.');return}location.hash=prefix+raw};
  el.querySelector('#w-add').onsubmit=e=>{e.preventDefault();p.items.push(itemData(e.target));finish()};
  el.querySelectorAll('.w-edit').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=+f.dataset.index,x=itemData(f);if(t.allocation===i&&x.status!=='계약'){if(!confirm('계약금 배정이 해제됩니다. 계속할까요?'))return;p.depositItem=-1}p.items[i]=x;finish()});
  el.querySelectorAll('.w-complete').forEach(b=>b.onclick=()=>{const i=+b.dataset.index,r=t.items[i];if(!confirm(r.x.name+' 잔금 '+money(r.balance)+'을 오늘('+today+') 지불 완료 처리할까요?'))return;p.items[i].paidAmount=r.manual+r.balance;p.items[i].paidDate=today;finish()});

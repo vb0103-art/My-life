@@ -50,7 +50,7 @@ test('rejects anonymous, spoofed Sites/Access header, unauthorized and invalid J
  assert.equal(await verifyAccess(new Request(origin,{headers:{'cf-access-jwt-assertion':forged}}),env),null);
  assert.equal(await verifyAccess(await req('/','first@example.test'),{...env,ALLOWED_EMAILS:''}),null);
 });
-test('requires a migrated private state and configuration; does not create empty state',async()=>{
+test('public GitHub issue schedule ingestion endpoint is disabled',async()=>{\n assert.equal((await call('/api/github-sync','first@example.test')).status,404);\n const r=await call('/api/github-sync','second@example.test',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({issues:[]})});\n assert.equal(r.status,404);\n});\ntest('requires a migrated private state and configuration; does not create empty state',async()=>{
  assert.equal((await call('/api/state','first@example.test')).status,503);
  assert.equal((await call('/api/private-config','second@example.test')).status,503);
  const r=await call('/api/state','first@example.test',{method:'PUT',headers:{origin,'content-type':'application/json'},body:JSON.stringify({version:0,state:{trips:[],records:{},edits:{}}})});

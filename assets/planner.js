@@ -1,4 +1,4 @@
-import {schedulePrompt,githubSchedulePrompt,githubRepo} from './schedule-import.js';
+import {schedulePrompt} from './schedule-import.js';
 const categories = {
   personal: '개인',
   work: '업무',
@@ -79,7 +79,7 @@ function upcomingDayLabel(date, today) {
   return days === 0 ? '오늘' : days === 1 ? '내일' : 'D-'+days;
 }
 
-export function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }) {
+export function createPlanner({ getState, save, trips, navigate, openTrip }) {
   let selected = dateKey(new Date());
   let month = selected.slice(0, 7);
   let category = 'all';
@@ -333,17 +333,7 @@ export function createPlanner({ getState, save, trips, navigate, openTrip, syncG
     const prompt=element('textarea','schedule-copy-text');prompt.readOnly=true;prompt.rows=3;prompt.value=schedulePrompt(location.origin);prompt.setAttribute('aria-label','ChatGPT 일정 연결 문구');
     const copy=button('연결 문구 복사',async()=>{try{await navigator.clipboard.writeText(prompt.value);copy.textContent='복사 완료';}catch{prompt.focus();prompt.select();alert('선택한 문구를 복사해 주세요.')}},'schedule-secondary');
     assist.append(prompt,copy);
-    const git=element('details','planner-card schedule-assist');
-    git.append(element('summary','','GitHub 공동 일정 관리'));
-    git.append(element('p','','두 사람의 ChatGPT에서 GitHub 이슈를 생성하면 앱을 열 때 일정을 가져와요. 공개 저장소이므로 개인정보와 민감한 일정은 올리지 마세요.'));
-    const gitPrompt=element('textarea','schedule-copy-text');gitPrompt.readOnly=true;gitPrompt.rows=3;gitPrompt.value=githubSchedulePrompt();gitPrompt.setAttribute('aria-label','GitHub 연결 문구');
-    const gitCopy=button('GitHub 연결 문구 복사',async()=>{try{await navigator.clipboard.writeText(gitPrompt.value);gitCopy.textContent='복사 완료'}catch{gitPrompt.focus();gitPrompt.select();alert('선택한 문구를 복사해 주세요.')}},'schedule-secondary');
-    const status=element('p','agenda-count','공개 일정 요청만 가져옵니다.');
-    const refresh=button('지금 가져오기',async()=>{refresh.disabled=true;status.textContent='가져오는 중…';try{const n=await syncGithub(true);status.textContent=n===null?'이전 작업 저장 중 · 잠시 후 재시도':n?'새 일정 '+n+'건 등록됨':'새 일정이 없습니다.';}catch(e){status.textContent='가져오지 못했습니다. '+e.message}finally{refresh.disabled=false}},'schedule-secondary');
-    const repoLink=element('a','', 'GitHub 이슈 열기');repoLink.href='https://github.com/'+githubRepo+'/issues';repoLink.target='_blank';repoLink.rel='noopener';
-    const gitActions=element('div','schedule-actions');gitActions.append(gitCopy,refresh,repoLink);
-    git.append(gitPrompt,gitActions,status);
-    view.append(head, filters, layout, assist, git);
+    view.append(head, filters, layout, assist);
     target.replaceChildren(view);
   }
 

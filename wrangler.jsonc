@@ -18,6 +18,7 @@
     }
   ],
   "vars": {
+    "PUBLIC_COLLABORATION": "true",
     "ACCESS_TEAM_DOMAIN": "jolly-silence-ed24.cloudflareaccess.com",
     "ACCESS_AUDIENCE": "97a630e3387691e9be3ec0bb1793f6e963aeacb3cd6b06b84ebd1cddae3d5336"
   }

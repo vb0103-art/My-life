@@ -12,13 +12,13 @@ async function check(){
  try{
   const cmd=parseCommand(input.value,location.origin);
   const r=await fetch('/api/state',{cache:'no-store',credentials:'same-origin',redirect:'error'});
-  if(!r.ok)throw Error('공동 기록 연결에 실패했습니다. 다시 로그인해 주세요.');
+  if(!r.ok)throw Error('공동 기록 연결에 실패했습니다. 앱 연결 상태를 확인해 주세요.');
   const current=await r.json();if(!Number.isInteger(current.version))throw Error('기존 기록을 확인할 수 없습니다.');
   const result=previewCommand(current.state,cmd);
   draft={version:current.version,state:result.state};
   const list=$('#changes');list.replaceChildren();
   for(const row of result.changes){const card=element('section',undefined,'diff');card.append(element('strong',row.label),element('span','기존'),element('p',row.before),element('span','변경 후'),element('p',row.after,'after'));list.append(card)}
-  preview.hidden=false;say(result.changes.length+'개 변경을 확인해 주세요. 아직 저장되지 않았습니다.');
+  preview.hidden=false;say(result.changes.length+'개 변경을 확인해 주세요. 아직 저장되지 않았습니다.'+(current.publicMode?' 공개 기록에 반영됩니다.':''));
  }catch(e){say(e.message||'변경을 확인하지 못했습니다.','error')}finally{lock(false)}
 }
 input.addEventListener('input',()=>{reset();notice.hidden=true});

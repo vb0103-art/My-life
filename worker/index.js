@@ -1,6 +1,6 @@
 import {verifyAccess} from "./auth.js";
 import {migrate,migrationStatus} from "./migration.js";
-const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow, noarchive'}});
 const valid=s=>s&&typeof s==='object'&&!Array.isArray(s)&&Array.isArray(s.trips)&&s.records&&typeof s.records==='object'&&!Array.isArray(s.records)&&s.edits&&typeof s.edits==='object'&&!Array.isArray(s.edits);
 // GitHub issue inbox: public, read-only source; only the two designated accounts can submit.
 const githubRepo='vb0103-art/My-life';
@@ -47,13 +47,28 @@ export function mergeGithubSchedule(state,events){
  state.schedule=entries.concat(fresh);state.githubScheduleImported=[...imported];return {changed:true,added:fresh.length};
 }
 const SHARED_ID='shared';
-const protect=r=>{const h=new Headers(r.headers);h.set('cache-control','private, no-store');h.set('x-content-type-options','nosniff');h.set('referrer-policy','no-referrer');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
+const protect=r=>{const h=new Headers(r.headers);h.set('cache-control','private, no-store');h.set('x-content-type-options','nosniff');h.set('referrer-policy','no-referrer');h.set('x-robots-tag','noindex, nofollow, noarchive');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
+// Public collaboration is a deliberate, reversible deployment setting, not an authentication bypass
+// for administrative or private source-file routes. Never expose the recovery table over HTTP.
+const PUBLIC_API=new Set(['/api/state','/api/private-config','/api/github-sync']);
+const PRIVATE_PATH=/^\/(?:data|travel)(?:\/|$)|^\/migrate(?:\.|\/|$)/;
+const publicPath=p=>!PRIVATE_PATH.test(p)&&(!p.startsWith('/api/')||PUBLIC_API.has(p));
+async function ensurePublicBaseline(db){
+ const exists=await db.prepare('SELECT version FROM life_public_baseline WHERE user_id=?').bind(SHARED_ID).first();
+ if(exists)return true;
+ await db.prepare("INSERT OR IGNORE INTO life_public_baseline (user_id,body,version,updated_at,snapshot_at) SELECT user_id,body,version,updated_at,strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM life_state WHERE user_id=?").bind(SHARED_ID).run();
+ return !!(await db.prepare('SELECT version FROM life_public_baseline WHERE user_id=?').bind(SHARED_ID).first());
+}
 export default {async fetch(request,env){
  const u=new URL(request.url);
- const user=await verifyAccess(request,env);
- if(!user)return protect(new Response('로그인이 필요하거나 공유 권한이 없는 계정입니다.',{status:403}));
+ const publicMode=env.PUBLIC_COLLABORATION==='true';
+ const isPublic=publicMode&&publicPath(u.pathname);
+ if(!isPublic&&!await verifyAccess(request,env))return protect(new Response('관리자 인증이 필요한 기능입니다.',{status:403}));
  if(!env.DB||!env.ASSETS)return json({error:'이전 설정 대기 중입니다.'},503);
  try{
+ // Never allow an anonymous write before a recoverable copy of the original state exists.
+ if(isPublic&&PUBLIC_API.has(u.pathname)&&!await ensurePublicBaseline(env.DB))
+  return json({error:'공개 공동 기록의 복구용 사본 준비 중입니다.'},503);
  if(u.pathname==='/api/migration-status'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   return json(await migrationStatus(env.DB));
@@ -62,7 +77,10 @@ export default {async fetch(request,env){
  if(u.pathname==='/api/private-config'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   const row=await env.DB.prepare('SELECT body FROM life_config WHERE id=?').bind(SHARED_ID).first();
-  return row?json(JSON.parse(row.body)):json({error:'기존 설정 이전 대기 중입니다.'},503);
+  if(!row)return json({error:'기존 설정 이전 대기 중입니다.'},503);
+  const cfg=JSON.parse(row.body);
+  // Public app only receives fields necessary for the visible travel and budget features.
+  return json(isPublic?{originalTrip:cfg.originalTrip,moneyDefaults:cfg.moneyDefaults,originalTripPeople:cfg.originalTripPeople}:cfg);
  }
  if(u.pathname.startsWith('/travel/')||u.pathname.startsWith('/data/')){
   if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);
@@ -117,11 +135,11 @@ export default {async fetch(request,env){
   return json({error:'Concurrent update; retry'},409);
  }
  if(u.pathname==='/api/state'){
-  // Both explicitly authorized accounts use the original shared private DB record.
+  // All public collaborators use the same existing shared DB record; in private mode JWT is required.
   const uid=SHARED_ID;
   if(request.method==='GET'){
    let row=await env.DB.prepare('SELECT body,version,updated_at FROM life_state WHERE user_id=?').bind(uid).first();
-   return row?json({state:JSON.parse(row.body),version:row.version,updatedAt:row.updated_at}):json({error:'기존 기록 이전 대기 중입니다.'},503);
+   return row?json({state:JSON.parse(row.body),version:row.version,updatedAt:row.updated_at,publicMode}):json({error:'기존 기록 이전 대기 중입니다.'},503);
   }
   if(request.method!=='PUT')return json({error:'Method not allowed'},405);
   if(request.headers.get('origin')!==u.origin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid origin'},403);

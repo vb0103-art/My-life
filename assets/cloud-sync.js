@@ -2,6 +2,7 @@ const conflictKey='mylife-sync-conflict-v1';
 const pendingKey='mylife-sync-pending-v1',versionKey='mylife-sync-version-v1';
 let version=0,pending=null,inflight=false,blocked=false,timer,initialized=false,revision=0;
 const indicator=()=>document.getElementById('sync-status');
+function showPublicMode(data){const n=document.getElementById('public-mode-note');if(n)n.hidden=data?.publicMode!==true}
 function status(text,kind='neutral'){const s=indicator();if(s){s.textContent=text;s.dataset.kind=kind}}
 function writePending(){if(pending)localStorage.setItem(pendingKey,JSON.stringify({version,state:pending}));else localStorage.removeItem(pendingKey)}
 const hasWedding=s=>Array.isArray(s?.weddingPlan?.items)&&s.weddingPlan.items.some(i=>Number(i.amount)>0||Number(i.paidAmount)>0);
@@ -10,7 +11,7 @@ async function remote(){const r=await fetch('/api/state',{cache:'no-store',crede
 export async function startSync(local){
  let stored;try{stored=JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{}
  try{
-  const data=await remote();if(!data.state)throw Error('서버 데이터 이전 대기');version=data.version;localStorage.setItem(versionKey,String(version));initialized=true;
+  const data=await remote();showPublicMode(data);if(!data.state)throw Error('서버 데이터 이전 대기');version=data.version;localStorage.setItem(versionKey,String(version));initialized=true;
   if(stored?.state){
    // An empty or outdated offline cache must never hide the recovered wedding budget.
    if(data.state&&hasRecords(data.state)&&!hasRecords(stored.state)){
@@ -55,7 +56,7 @@ export async function flush(){
 }
 export async function pullSync(){
  if(inflight)throw Error('저장 중입니다. 잠시 후 다시 시도하세요.');
- const data=await remote();if(!data.state)throw Error('서버에 저장된 데이터가 없습니다.');
+ const data=await remote();showPublicMode(data);if(!data.state)throw Error('서버에 저장된 데이터가 없습니다.');
  version=data.version;initialized=true;pending=null;blocked=false;localStorage.removeItem(pendingKey);localStorage.setItem(versionKey,String(version));status('동기화 완료','ok');return data.state;
 }
 window.addEventListener('online',flush);
@@ -68,7 +69,7 @@ export function watchSync(apply,canApply){
   if(checking||inflight||blocked||pending||document.visibilityState==='hidden'||!canApply())return;
   checking=true;const at=revision;
   try{
-   const data=await remote();
+   const data=await remote();showPublicMode(data);
    if(at!==revision||inflight||blocked||pending||!canApply())return;
    if(data.state&&(!initialized||data.version!==version)){
     version=data.version;initialized=true;localStorage.setItem(versionKey,String(version));

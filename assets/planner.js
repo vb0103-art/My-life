@@ -218,8 +218,7 @@ export function createPlanner({ getState, save, trips, navigate, openTrip, syncG
       if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
       week.append(list);
     }
-    const upcoming = upcomingEvents(items, today);
-    wrapper.append(lead, upcomingCard(upcoming, koreaNow(today).date), week);
+    wrapper.append(lead, week);
     target.prepend(wrapper);
   }
 
@@ -343,7 +342,8 @@ export function createPlanner({ getState, save, trips, navigate, openTrip, syncG
     const repoLink=element('a','', 'GitHub 이슈 열기');repoLink.href='https://github.com/'+githubRepo+'/issues';repoLink.target='_blank';repoLink.rel='noopener';
     const gitActions=element('div','schedule-actions');gitActions.append(gitCopy,refresh,repoLink);
     git.append(gitPrompt,gitActions,status);
-    view.append(head, filters, layout, assist, git);
+    const upcoming = upcomingEvents(items, new Date());
+    view.append(head, filters, layout, upcomingCard(upcoming, koreaNow(new Date()).date), assist, git);
     target.replaceChildren(view);
   }
 

@@ -81,32 +81,3 @@ export function watchSync(apply,canApply){
  document.addEventListener('visibilitychange',poll);
  return ()=>{clearInterval(interval);window.removeEventListener('focus',poll);document.removeEventListener('visibilitychange',poll)};
 }
-
-async function publicGithubIssues(){
- const out=[],authors=new Map([['vb0103-art',322068807],['7ymt4db74p-netizen',322466421]]);
- for(const creator of authors.keys())for(let page=1;page<=3;page++){
-  const r=await fetch('https://api.github.com/repos/vb0103-art/My-life/issues?state=open&creator='+encodeURIComponent(creator)+'&sort=created&direction=desc&per_page=100&page='+page,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}});
-  if(!r.ok)throw Error('GitHub 연결 실패 (HTTP '+r.status+')');
-  const entries=await r.json();if(!Array.isArray(entries))throw Error('GitHub 응답 오류');
-  for(const i of entries)if(i?.title==='[MYLIFE 일정]'&&authors.get(i?.user?.login?.toLowerCase())===Number(i?.user?.id)&&i.state==='open'&&!i.pull_request&&typeof i.body==='string'&&i.body.length<=3000)out.push({number:i.number,title:i.title,body:i.body,state:i.state,user:{login:i.user.login,id:i.user.id}});
-  if(entries.length<100)break;
- }
- return out;
-}
-let githubBusy=false,githubLast=0;
-export async function syncGithub(force=false){
- if(githubBusy||inflight||blocked||pending)return null;
- if(!force&&Date.now()-githubLast<300000)return null;
- githubBusy=true;githubLast=Date.now();
- try{
-  const post=body=>fetch('/api/github-sync',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
-  let r=await post();
-  if(r.status===502){
-   const issues=await publicGithubIssues();
-   if(inflight||blocked||pending)return null;
-   r=await post({issues});
-  }
-  const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'GitHub 연결 실패');
-  return data.added;
- }finally{githubBusy=false}
-}

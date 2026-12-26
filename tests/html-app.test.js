@@ -50,3 +50,22 @@ test('person filters distinguish personal and shared events without rewriting ol
  const home=inline.split("if(tab==='홈'){")[1].split("if(tab==='설정'){")[0];
  assert.doesNotMatch(home,/backupPanel\(|GPT에서 가져오기/);
 });
+test('upcoming owner tabs default to shared and sort each owner’s future events independently',()=>{
+ const prefix=inline.split('// ===== 화면 이동 / 여행 / 투자 / 월급 / 데이터 관리 =====')[0].replace(/^import[^\n]+\n/gm,'');
+ const {plannerModule}=vm.runInNewContext(prefix+'\n({plannerModule})',{URLSearchParams});
+ const now=new Date('2026-12-26T03:00:00Z');
+ const events=[
+   {title:'공통 이후',date:'2027-01-03',owner:'shared'},
+   {title:'영은',date:'2026-12-27',owner:'yeongeun'},
+   {title:'왕영',date:'2026-12-28',owner:'wangyeong'},
+   {title:'기존',date:'2026-12-29'},
+   {title:'지난 일정',date:'2026-12-20',owner:'shared'}
+ ];
+ const pick=owner=>Array.from(plannerModule.upcomingEventsForOwner(events,owner,now),x=>x.title);
+ assert.deepEqual(pick('shared'),['기존','공통 이후']);
+ assert.deepEqual(pick('yeongeun'),['영은']);
+ assert.deepEqual(pick('wangyeong'),['왕영']);
+ assert.match(inline,/let upcomingOwner = 'shared'/);
+ assert.match(inline,/\['shared','yeongeun','wangyeong'\]/);
+ assert.match(inline,/aria-label','다가오는 일정 대상'/);
+});

@@ -12,7 +12,6 @@ const $=s=>document.querySelector(s),v=$('#view'),nav=$('#nav');const key='mylif
   }
 });
 function render(){nav.replaceChildren();tabs.forEach((t,i)=>{const b=btn(t,()=>show(t),tab===t);b.innerHTML=uiIcon(['home','calendar','plane','chart','heart','wallet'][i])+'<span>'+t+'</span>';if(tab===t)b.setAttribute('aria-current','page');nav.append(b)});v.replaceChildren();if(tab==='홈'){
-  planner.home(v);
   const tools=document.createElement('section');
   tools.className='home-tools';
   tools.innerHTML='<h2>내 관리 항목</h2><div class="grid" id="tiles"></div>';

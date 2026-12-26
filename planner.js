@@ -133,13 +133,6 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       strip.append(day);
     });
     week.append(head, strip);
-    if (daily.length) {
-      const list = element('div', 'home-agenda');
-      const refresh = () => { wrapper.remove(); home(target); };
-      daily.slice(0, 3).forEach(item => list.append(eventRow(item, refresh)));
-      if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
-      week.append(list);
-    }
     wrapper.append(lead, week);
     target.prepend(wrapper);
   }

@@ -153,15 +153,13 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       upcomingList.append(element('p', 'upcoming-empty', '예정된 일정이 없어요.'));
     } else {
       const refreshUpcoming = () => { wrapper.remove(); home(target); };
-      upcoming.slice(0, 8).forEach(item => {
+      upcoming.forEach(item => {
         const row = eventRow(item, refreshUpcoming);
         row.querySelector('.event-meta').textContent =
-          fullDate.format(localDate(item.date)) + ' · ' + (item.time || '종일');
+          fullDate.format(localDate(item.date)) + ' · ' + (item.time || '종일') +
+          ' · ' + (categories[item.category] || '기타');
         upcomingList.append(row);
       });
-      if (upcoming.length > 8) {
-        upcomingList.append(button('일정 전체 보기', () => openDate(upcoming[0].date), 'schedule-secondary'));
-      }
     }
     upcomingCard.append(upcomingList);
     wrapper.append(lead, week, upcomingCard);

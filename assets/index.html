@@ -124,6 +124,25 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .home-tools #tiles button { gap: 10px; min-height: 112px; }
 .home-tools .tile-copy small { font-size: 13px; }
 .planner-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px; }
+/* Person filter: separate from event category, with consistent colors on the calendar. */
+[data-owner="yeongeun"] { --owner-ink:#2054a3; --owner-bg:#e9f2ff; --owner-dot:#4385d8; }
+[data-owner="wangyeong"] { --owner-ink:#9f3868; --owner-bg:#fceaf2; --owner-dot:#da6599; }
+[data-owner="shared"] { --owner-ink:#21705a; --owner-bg:#e4f6ee; --owner-dot:#33a482; }
+.owner-filters { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;background:white;border:1px solid var(--planner-line);border-radius:15px;margin:0 0 14px; }
+.owner-filter { display:flex;align-items:center;justify-content:center;gap:5px;min-height:43px;min-width:0;font-size:14px;font-weight:750;padding:5px 3px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;white-space:nowrap; }
+.owner-filter[data-owner]:before,.owner-badge:before {content:'';width:7px;height:7px;border-radius:50%;background:var(--owner-dot);flex:0 0 auto}
+.owner-filter[aria-pressed="true"] {background:var(--owner-bg,var(--planner-soft));color:var(--owner-ink,var(--planner-accent));border-color:color-mix(in srgb,var(--owner-dot,var(--planner-accent)) 24%,transparent)}
+.owner-badge {display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:3px 8px;border-radius:999px;background:var(--owner-bg);color:var(--owner-ink);font-size:12px;font-weight:750;white-space:nowrap}
+.event-tags,.upcoming-tags {display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
+.event-category {font-size:12px;color:var(--muted)}
+.day-chip[data-owner],.event-mark[data-owner]{background:var(--owner-dot)}
+.upcoming-event[data-owner]{border-left-color:var(--owner-dot);background:linear-gradient(145deg,var(--owner-bg),#fff 85%)}
+@media (min-width:650px){.day-chip[data-owner]{background:var(--owner-bg);color:var(--owner-ink)}}
+.app-header-actions {display:flex;gap:8px;align-items:center;min-width:0;flex-shrink:0}
+#app-settings {display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;padding:0;background:white;border:1px solid var(--planner-line);border-radius:11px;color:var(--muted)}
+#app-settings svg{width:18px;height:18px}
+.app-header{gap:7px}.app-brand{min-width:0;gap:8px}.app-brand h1{font-size:clamp(16px,4.4vw,20px);white-space:nowrap}
+@media(max-width:390px){.app-header-actions{gap:5px}.app-header #sync-status{font-size:11px;max-width:82px;line-height:1.3}.app-brand .brand-icon{width:36px;height:36px}}
 .schedule-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 15px; }
 .schedule-filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 37px; padding: 5px 10px; font-size: 13px;
@@ -187,7 +206,7 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .dialog-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
 .dialog-field { min-width: 0; font-size: 14px; font-weight: 700; }
 .dialog-field select, .dialog-field input, .dialog-field textarea { font-size: 16px; padding: 8px; font-weight: 500; min-width: 0; }
-.field-title, .field-note, .field-category { grid-column: 1 / -1; }
+.field-title, .field-note, .field-category, .field-owner { grid-column: 1 / -1; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .dialog-actions > button { margin: 0; }
 .dialog-actions .schedule-delete { margin-right: auto; }
@@ -243,11 +262,16 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .upcoming-empty p { margin: 0 0 5px; font-size: 14px; }
 
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=icon2"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><header class="app-header"><div class="app-brand"><span class="brand-icon" aria-hidden="true"><img src="icon-192.png" width="42" height="42" alt=""></span><div><strong>MY LIFE</strong><h1>나의 인생관리</h1></div></div><small id="sync-status" role="status">연결 중</small><button id="installApp" hidden>앱 설치</button></header><p id="public-mode-note" role="status" hidden style="margin:0 0 14px;padding:10px 13px;border-radius:12px;background:#fff3da;color:#805518;font-size:13px;font-weight:650">공개 공동 편집 · 누구나 열람 및 수정 가능</p><section id="view"></section></main><nav id="nav" aria-label="주 메뉴"></nav>
+<link rel="manifest" href="manifest.webmanifest?v=icon2"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><header class="app-header"><div class="app-brand"><span class="brand-icon" aria-hidden="true"><img src="icon-192.png" width="42" height="42" alt=""></span><div><strong>MY LIFE</strong><h1>나의 인생관리</h1></div></div><div class="app-header-actions"><small id="sync-status" role="status">연결 중</small><button type="button" id="app-settings" aria-label="설정" title="설정"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.5V20h-3v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.5-1H6v-3h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.5V5h3v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.5 1h.1v3h-.1a1.65 1.65 0 0 0-1.5 1z" transform="translate(-1.5 -.5)"/></svg></button><button id="installApp" hidden>앱 설치</button></div></header><p id="public-mode-note" role="status" hidden style="margin:0 0 14px;padding:10px 13px;border-radius:12px;background:#fff3da;color:#805518;font-size:13px;font-weight:650">공개 공동 편집 · 누구나 열람 및 수정 가능</p><section id="view"></section></main><nav id="nav" aria-label="주 메뉴"></nav>
 <!-- ===== MY LIFE: 이 HTML이 공동 화면의 수정 원본입니다 ===== -->
 <script type="module">
 import {createMoneyDefaults,loadOriginalTrip,defaultTripPeople} from './private-config.js';
 import {startSync,queueSync,flush,pullSync,watchSync,syncGithub} from './cloud-sync.js?v=3';
+
+// ===== 일정 소유자 (기존 일정은 공통으로 표시) =====
+const scheduleOwners = {yeongeun:'영은',wangyeong:'왕영',shared:'공통'};
+const scheduleOwner = value => Object.hasOwn(scheduleOwners,value) ? value : 'shared';
+const matchesScheduleOwner = (entry, owner) => owner === 'all' || scheduleOwner(entry.owner) === owner;
 
 // ===== 무료 GPT 일정 링크 도우미 =====
 const scheduleImport = (() => {
@@ -262,17 +286,19 @@ function parseScheduleLink(hash){
  const suppliedCategory=(p.get('category')||'personal').trim();
  const category=categoryIds.includes(suppliedCategory)?suppliedCategory:categoryIds.find(k=>categoryLabels[k]===suppliedCategory);
  const note=(p.get('note')||'').trim();
+ const ownerValue=(p.get('owner')||'shared').trim();
+ const owner=Object.hasOwn(scheduleOwners,ownerValue)?ownerValue:Object.keys(scheduleOwners).find(k=>scheduleOwners[k]===ownerValue);
  const validDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date;
- if(!validDate||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||note.length>1000)throw Error('날짜, 제목, 시간 또는 분류가 올바르지 않습니다.');
- return {date,title,time,category,note};
+ if(!validDate||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||!owner||note.length>1000)throw Error('날짜, 제목, 시간 또는 분류가 올바르지 않습니다.');
+ return {date,title,time,category,note,owner};
 }
 function schedulePrompt(origin){
- return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 날짜(한국 시간, YYYY-MM-DD), 제목, 시간(HH:mm, 없으면 빈 값), 분류(personal, work, wedding, travel 중 하나), 메모를 정리해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title과 note는 URL 인코딩하고 다른 값도 필요하면 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
+ return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 날짜(한국 시간, YYYY-MM-DD), 제목, 시간(HH:mm, 없으면 빈 값), 대상(yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal, work, wedding, travel 중 하나), 메모를 정리해. 대상을 모르면 질문해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title과 note는 URL 인코딩하고 다른 값도 필요하면 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&owner=shared&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
 }
 
 const githubRepo='vb0103-art/My-life';
 function githubSchedulePrompt(){
- return `GitHub의 ${githubRepo} 저장소에서 일정 추가 요청을 처리해 줘. 내가 일정을 말하면 날짜(한국 시간, YYYY-MM-DD), 제목, 시간(HH:mm 또는 빈 문자열), 분류(personal/work/wedding/travel)를 확인하고, GitHub Issue를 실제로 생성해 줘. Issue 제목은 정확히 [MYLIFE 일정] 로 하고 본문은 다음 형태의 JSON만 넣어 줘: { "kind":"mylife.schedule.v1", "title":"일반적인 일정 제목", "date":"YYYY-MM-DD", "time":"HH:mm", "category":"wedding" }. 이 저장소는 공개라서 전화번호, 주소, 계약서, 지불액 및 민감한 내용은 넣지 말고, 개인적인 일정은 인생관리 앱의 비공개 링크 가져오기를 사용하라고 알려 줘. 날짜가 불명확하면 질문하고, 이슈 생성에 성공했을 때만 이슈 링크를 알려 줘. 앱을 열면 일정이 동기화돼.`;
+ return `GitHub의 ${githubRepo} 저장소에서 일정 추가 요청을 처리해 줘. 내가 일정을 말하면 날짜(한국 시간, YYYY-MM-DD), 제목, 시간(HH:mm 또는 빈 문자열), 대상(owner: yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal/work/wedding/travel)를 확인하고, GitHub Issue를 실제로 생성해 줘. Issue 제목은 정확히 [MYLIFE 일정] 로 하고 본문은 다음 형태의 JSON만 넣어 줘: { "kind":"mylife.schedule.v1", "title":"일반적인 일정 제목", "date":"YYYY-MM-DD", "time":"HH:mm", "category":"wedding", "owner":"shared" }. 이 저장소는 공개라서 전화번호, 주소, 계약서, 지불액 및 민감한 내용은 넣지 말고, 개인적인 일정은 인생관리 앱에서 직접 등록하라고 알려 줘. 날짜가 불명확하면 질문하고, 이슈 생성에 성공했을 때만 이슈 링크를 알려 줘. 앱을 열면 일정이 동기화돼.`;
 }
 
 return { parseScheduleLink, schedulePrompt, githubRepo, githubSchedulePrompt };
@@ -365,6 +391,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
   let selected = dateKey(new Date());
   let month = selected.slice(0, 7);
   let category = 'all';
+  let ownerFilter = 'all';
   let upcomingSelection = null;
 
   function events() {
@@ -378,6 +405,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
           title: trip.name,
           note: day.items?.[0] ?? '',
           category: 'travel',
+          owner: 'shared',
           tripId: trip.id,
           tripDay: index,
         });
@@ -387,6 +415,29 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       (a.time ?? '').localeCompare(b.time ?? '') || a.title.localeCompare(b.title, 'ko'));
   }
 
+  function filteredEvents() {
+    return events().filter(item => matchesScheduleOwner(item, ownerFilter) && (category === 'all' || item.category === category));
+  }
+  function ownerBadge(item) {
+    const owner = scheduleOwner(item.owner);
+    const badge = element('span','owner-badge',scheduleOwners[owner]);
+    badge.dataset.owner = owner;
+    return badge;
+  }
+  function ownerFilters(redraw) {
+    const group = element('div','owner-filters');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label','일정 대상');
+    for (const [key,label] of [['all','전체'],...Object.entries(scheduleOwners)]) {
+      const choice = button(label,()=>{ownerFilter=key;upcomingSelection=null;redraw('#owner-'+key)},'owner-filter');
+      choice.id='owner-'+key;
+      if (key!=='all') choice.dataset.owner=key;
+      choice.setAttribute('aria-pressed',key===ownerFilter);
+      group.append(choice);
+    }
+    return group;
+  }
+
   function eventRow(item, redraw) {
     const row = button('', () => {
       if (item.tripId) openTrip(item.tripId, item.tripDay);
@@ -394,9 +445,12 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     }, 'schedule-event');
     row.replaceChildren();
     row.dataset.color = item.category;
-    row.append(element('span', 'event-mark'));
+    const mark=element('span','event-mark');
+    mark.dataset.owner=scheduleOwner(item.owner);
+    row.append(mark);
     const content = element('span', 'event-content');
     content.append(element('strong', '', item.title));
+    const tags=element('span','event-tags');tags.append(ownerBadge(item),element('span','event-category',categories[item.category]||'일정'));content.append(tags);
     if (item.note) content.append(element('span', 'event-note', item.note));
     row.append(content, element('span', 'event-meta', item.time || '종일'));
     return row;
@@ -437,8 +491,10 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       const date = localDate(item.date);
       const panel = element('div','upcoming-event');
       panel.dataset.color = item.category || 'personal';
+      panel.dataset.owner = scheduleOwner(item.owner);
       const metadata = element('div','upcoming-meta');
-      metadata.append(element('span','upcoming-category',categories[item.category]||'일정'),element('span','upcoming-dday',upcomingDayLabel(item.date,todayKey)));
+      const tags=element('div','upcoming-tags');tags.append(ownerBadge(item),element('span','upcoming-category',categories[item.category]||'일정'));
+      metadata.append(tags,element('span','upcoming-dday',upcomingDayLabel(item.date,todayKey)));
       const eventTitle = element('h4','upcoming-title',item.title);
       const when = element('p','upcoming-date');
       when.innerHTML = plannerIcon('calendar');
@@ -459,12 +515,12 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     return card;
   }
 
-  function home(target) {
+  function home(target, refreshAll) {
     const today = new Date();
     const todayKey = dateKey(today);
     const monday = weekStart(today);
     const sunday = dateKey(offsetDate(monday, 6));
-    const items = events();
+    const items = filteredEvents();
     const daily = items.filter(item => item.date === todayKey);
     const weekly = items.filter(item => item.date >= dateKey(monday) && item.date <= sunday);
     const wrapper = element('section', 'schedule-home');
@@ -472,10 +528,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     lead.append(element('p', 'schedule-eyebrow', fullDate.format(today)), element('h2', '', '오늘의 일정'));
     lead.append(element('p', 'lead-summary', daily.length ? '오늘 예정된 일정 ' + daily.length + '개' : '오늘 예정된 일정이 없어요.'));
     const actions = element('div', 'schedule-actions');
-    actions.append(button('일정 추가', () => editEvent(null, todayKey, () => {
-      wrapper.remove();
-      home(target);
-    }), 'schedule-primary', 'plus'));
+    const refresh = refreshAll || (() => {wrapper.remove();home(target);});
+    actions.append(button('일정 추가', () => editEvent(null, todayKey, refresh), 'schedule-primary', 'plus'));
     actions.append(button('달력 보기', () => openDate(todayKey), 'schedule-secondary', 'calendar'));
     lead.append(actions);
     const week = element('section', 'week-card');
@@ -495,7 +549,6 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     week.append(head, strip);
     if (daily.length) {
       const list = element('div', 'home-agenda');
-      const refresh = () => { wrapper.remove(); home(target); };
       daily.slice(0, 3).forEach(item => list.append(eventRow(item, refresh)));
       if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
       week.append(list);
@@ -525,7 +578,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       selected = month === today.slice(0, 7) ? today : month + '-01';
       redraw(focusSelector);
     };
-    const items = events().filter(item => category === 'all' || item.category === category);
+    const items = filteredEvents();
     const byDate = new Map();
     for (const item of items) {
       if (!byDate.has(item.date)) byDate.set(item.date, []);
@@ -533,7 +586,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     }
     const head = element('header', 'planner-heading');
     const title = element('div');
-    title.append(element('h2', '', '일정 관리'), element('p', '', '개인 일정과 여행 계획을 한눈에 확인하세요.'));
+    title.append(element('h2', '', '일정 관리'));
     head.append(title, button('일정 추가', () => editEvent(null, selected, () => redraw('#planner-add')), 'schedule-primary', 'plus'));
     head.lastElementChild.id = 'planner-add';
 
@@ -586,6 +639,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       for (const item of dayItems.slice(0, 2)) {
         const chip = element('span', 'day-chip', item.title);
         chip.dataset.color = item.category;
+        chip.dataset.owner = scheduleOwner(item.owner);
+        chip.title = scheduleOwners[scheduleOwner(item.owner)] + ' · ' + item.title;
         day.append(chip);
       }
       if (dayItems.length > 2) day.append(element('span', 'extra-events', '+' + (dayItems.length - 2)));
@@ -601,8 +656,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       const empty = element('div', 'schedule-empty');
       const icon = element('div', 'empty-icon');
       icon.innerHTML = plannerIcon('calendar');
-      empty.append(icon, element('strong', '', '이 날의 일정이 없어요'), element('p', '', category === 'all' ? '새 일정을 추가해 보세요.' : '선택한 분류의 일정이 없어요.'));
-      if (category === 'all') empty.append(button('일정 추가', () => editEvent(null, selected, () => redraw('#planner-add')), 'schedule-secondary', 'plus'));
+      empty.append(icon, element('strong', '', '이 날의 일정이 없어요'), element('p', '', category === 'all' && ownerFilter === 'all' ? '새 일정을 추가해 보세요.' : '선택한 대상 또는 분류의 일정이 없어요.'));
+      empty.append(button('일정 추가', () => editEvent(null, selected, () => redraw('#planner-add')), 'schedule-secondary', 'plus'));
       list.append(empty);
     }
     agendaDay.forEach(item => list.append(eventRow(item, () => redraw('#day-' + selected))));
@@ -627,7 +682,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     git.append(gitPrompt,gitActions,status);
     view.append(head, filters, layout, assist, git);
     target.replaceChildren(view);
-    home(target);
+    home(target,()=>redraw('#planner-add'));
+    target.prepend(ownerFilters(redraw));
   }
 
   function editEvent(item, date, redraw, initialCategory = category === 'all' ? 'personal' : category, draft = null) {
@@ -645,6 +701,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       ['제목', 'title', 'text', initial?.title ?? ''],
       ['날짜', 'date', 'date', date],
       ['시간 (선택)', 'time', 'time', initial?.time ?? ''],
+      ['대상', 'owner', 'select', initial ? scheduleOwner(initial.owner) : ownerFilter === 'all' ? 'shared' : ownerFilter],
       ['분류', 'category', 'select', initial?.category ?? initialCategory],
       ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],
     ];
@@ -654,7 +711,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       const input = document.createElement(type === 'select' || type === 'textarea' ? type : 'input');
       input.name = key;
       if (type === 'select') {
-        for (const [id, name] of Object.entries(categories)) input.add(new Option(name, id));
+        for (const [id, name] of Object.entries(key === 'owner' ? scheduleOwners : categories)) input.add(new Option(name, id));
       } else if (type === 'textarea') {
         input.rows = 3;
         input.maxLength = 1000;
@@ -701,9 +758,9 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         return;
       }
       const state = getState();
-      const saved = { ...values, note: values.note.trim(), id: item?.id ?? crypto.randomUUID() };
+      const saved = { ...item, ...values, owner: scheduleOwner(values.owner), note: values.note.trim(), id: item?.id ?? crypto.randomUUID() };
       const entries = Array.isArray(state.schedule) ? state.schedule : [];
-      if(draft&&entries.some(e=>e.date===saved.date&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&(e.note||'')===saved.note)){
+      if(draft&&entries.some(e=>e.date===saved.date&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&scheduleOwner(e.owner)===saved.owner&&(e.note||'')===saved.note)){
         alert('이미 동일한 일정이 등록되어 있어요.');dialog.close();redraw();return;
       }
       state.schedule = item ? entries.map(event => event.id === item.id ? saved : event) : [...entries, saved];
@@ -715,6 +772,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       selected = saved.date;
       month = selected.slice(0, 7);
       if (category !== 'all') category = saved.category;
+      if (ownerFilter !== 'all') ownerFilter = saved.owner;
       dialog.close();
       redraw();
     });
@@ -890,7 +948,7 @@ function renderWedding(el,state,save,render,records){
  '<details class="w-add-box"><summary>+ 비용 항목 추가</summary><form id="w-add" class="w-form">'+fields()+'<button class="w-primary">추가</button></form></details><details class="w-add-box"><summary>계약 가져오기</summary><form id="w-import" class="w-form"><label>가져오기 링크 또는 코드<textarea name="code" rows="3" required placeholder="받은 계약 링크 또는 코드를 붙여넣으세요"></textarea></label><button class="w-primary">계약 반영</button></form><small>기존 계약과 기록은 유지됩니다.</small></details></article>'+
  (p.venueHistory?.length?'<article class="w-card"><h3>이전 홀 계약 이력</h3>'+p.venueHistory.map(h=>{const paid=sum(h.items||[],x=>cash(x.paidAmount))+(h.legacyDeposit?.paid?cash(h.legacyDeposit.deposit):0);return '<p><b>'+esc(h.venue)+'</b> · '+esc(h.archivedAt||'')+' 변경</p><small>기존 지불액 '+money(paid)+' · 환불 '+esc(h.refundStatus||'미확인')+' · 현재 계약 합계에는 포함하지 않음</small>'}).join('')+'</article>':'')+
  '<article><h3>결혼 준비 일정</h3><div id="w-tasks">'+p.tasks.map((t,i)=>'<div class="w-task"><input type="checkbox" aria-label="'+esc(t.name)+'" data-task="'+i+'" '+(t.done?'checked':'')+'><span class="'+(t.done?'done':'')+'"><b>'+esc(t.name)+'</b><small>'+esc(t.when)+'</small></span><button data-remove="'+i+'" type="button">삭제</button></div>').join('')+'</div><form id="w-task-add"><input name="name" required placeholder="준비할 일"><input name="when" placeholder="날짜 또는 시기"><button>일정 추가</button></form></article>'+
- '<article id="w-settings-card"><h3>결제 및 계약 확인사항</h3><form id="w-settings" class="w-form"><label>예식 예정일<input type="date" name="date" value="'+esc(p.date)+'"></label><label>계약일<input type="date" name="contractDate" value="'+esc(p.contractDate)+'"></label><label>플래너 업체<input name="agency" value="'+esc(p.agency)+'"></label><label>웨딩홀<input name="venue" value="'+esc(p.venue)+'"></label><label>기존 계약금 및 플래닝피 (원)<input name="deposit" type="number" min="0" max="10000000000" value="'+cash(p.deposit)+'"></label><label style="display:flex;align-items:center;gap:8px"><input style="width:20px;min-height:20px" type="checkbox" name="paid" '+(p.paid?'checked':'')+'> 납부 완료</label><label>기존 계약금 지불일<input name="depositPaidDate" type="date" value="'+esc(validDate(p.depositPaidDate))+'"></label><label>기존 계약금 배정<select name="depositItem"><option value="-1">미배정 (확정 합계에서만 차감)</option>'+t.items.filter(r=>r.x.status==='계약').map(r=>'<option value="'+r.i+'" '+(t.allocation===r.i?'selected':'')+'>'+esc(r.x.name)+'</option>').join('')+'</select></label><p class="w-hint">이미 납부한 기존 계약금은 여기에 한 번만 등록하세요. 특정 항목에 배정하면 해당 항목의 지불금액에 자동 포함됩니다.</p><label>결제 일정 / 확인 메모<textarea name="notes" rows="6">'+esc(p.notes)+'</textarea></label><button>저장</button></form><small>로그인 계정의 비공개 저장소에 동기화되며 홈에서 백업할 수 있어요.</small></article><section id="w-legacy"></section>';
+ '<article id="w-settings-card"><h3>결제 및 계약 확인사항</h3><form id="w-settings" class="w-form"><label>예식 예정일<input type="date" name="date" value="'+esc(p.date)+'"></label><label>계약일<input type="date" name="contractDate" value="'+esc(p.contractDate)+'"></label><label>플래너 업체<input name="agency" value="'+esc(p.agency)+'"></label><label>웨딩홀<input name="venue" value="'+esc(p.venue)+'"></label><label>기존 계약금 및 플래닝피 (원)<input name="deposit" type="number" min="0" max="10000000000" value="'+cash(p.deposit)+'"></label><label style="display:flex;align-items:center;gap:8px"><input style="width:20px;min-height:20px" type="checkbox" name="paid" '+(p.paid?'checked':'')+'> 납부 완료</label><label>기존 계약금 지불일<input name="depositPaidDate" type="date" value="'+esc(validDate(p.depositPaidDate))+'"></label><label>기존 계약금 배정<select name="depositItem"><option value="-1">미배정 (확정 합계에서만 차감)</option>'+t.items.filter(r=>r.x.status==='계약').map(r=>'<option value="'+r.i+'" '+(t.allocation===r.i?'selected':'')+'>'+esc(r.x.name)+'</option>').join('')+'</select></label><p class="w-hint">이미 납부한 기존 계약금은 여기에 한 번만 등록하세요. 특정 항목에 배정하면 해당 항목의 지불금액에 자동 포함됩니다.</p><label>결제 일정 / 확인 메모<textarea name="notes" rows="6">'+esc(p.notes)+'</textarea></label><button>저장</button></form><small>공동 저장소에 동기화되며 설정에서 백업할 수 있어요.</small></article><section id="w-legacy"></section>';
  const guestInput=el.querySelector('#w-guests');
  if(guestInput)guestInput.addEventListener('input',()=>{
   if(!guestInput.validity.valid||!guestInput.value)return;
@@ -943,6 +1001,7 @@ const $=s=>document.querySelector(s),v=$('#view'),nav=$('#nav');const key='mylif
     v.scrollIntoView({block:'start'});
   }
 });
+document.getElementById('app-settings').onclick=()=>show('설정');
 let dirtyForm=false;
 v.addEventListener('input',()=>{dirtyForm=true});
 function render(){dirtyForm=false;nav.replaceChildren();tabs.forEach((t,i)=>{const b=btn(t,()=>show(t),tab===t);b.innerHTML=uiIcon(['home','calendar','plane','chart','heart','wallet'][i])+'<span>'+t+'</span>';if(tab===t)b.setAttribute('aria-current','page');nav.append(b)});v.replaceChildren();if(tab==='홈'){
@@ -956,6 +1015,11 @@ function render(){dirtyForm=false;nav.replaceChildren();tabs.forEach((t,i)=>{con
     tile.innerHTML='<span class="tile-icon">'+uiIcon(icon)+'</span><span class="tile-copy"><strong>'+name+'</strong><small>'+desc+'</small></span>';
     $('#tiles').append(tile);
   }
+  return;
+}
+if(tab==='설정'){
+  v.append(btn('‹ 홈',()=>show('홈')));
+  const heading=document.createElement('h2');heading.textContent='설정';v.append(heading);
   const ai=document.createElement('article');
   ai.innerHTML='<h3>GPT에서 가져오기</h3><p class="muted">무료 ChatGPT가 만든 일정·결혼 비용·월 예산 등을 확인하고 공동 기록에 저장하세요.</p>';
   ai.append(btn('GPT 연결 및 가져오기 →',()=>{location.href='/assistant.html'}));

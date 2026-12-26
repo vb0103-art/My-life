@@ -74,3 +74,13 @@ test('both authorized accounts read one DB; write conflict and invalid origin ar
  assert.equal(updated.version,2);assert.equal(updated.state.schedule[0].id,'test-1');
  assert.equal((await put('first@example.test',origin)).status,409);
 });
+
+test('GitHub schedule deduplication respects separate owners and treats old entries as shared',async()=>{
+ const {mergeGithubSchedule}=await import('../worker/index.js');
+ const base={title:'test',date:'2027-01-02',time:'',category:'personal'};
+ const state={schedule:[{...base,id:'old'}]};
+ const events=[{...base,id:'github-issue-1',githubIssue:1,owner:'shared'},{...base,id:'github-issue-2',githubIssue:2,owner:'yeongeun'},{...base,id:'github-issue-3',githubIssue:3,owner:'wangyeong'}];
+ assert.equal(mergeGithubSchedule(state,events).added,2);
+ assert.deepEqual(state.schedule.map(x=>x.owner),[undefined,'yeongeun','wangyeong']);
+ assert.equal(mergeGithubSchedule(state,events).added,0);
+});

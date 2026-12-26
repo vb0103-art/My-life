@@ -7,6 +7,8 @@ const githubRepo='vb0103-art/My-life';
 const githubAuthors=new Map([['vb0103-art',322068807],['7ymt4db74p-netizen',322466421]]);
 const githubTitle='[MYLIFE 일정]';
 const githubCategories=['personal','work','wedding','travel'];
+const githubOwners=['yeongeun','wangyeong','shared'];
+const ownerOf=x=>githubOwners.includes(x.owner)?x.owner:'shared';
 let githubCache=null,githubCacheAt=0,githubFetchInFlight=null;
 function githubIssueEvent(issue){
  if(issue?.pull_request||issue?.state!=='open'||githubAuthors.get(issue?.user?.login?.toLowerCase())!==Number(issue?.user?.id)||issue.title!==githubTitle||!Number.isSafeInteger(issue.number)||issue.number<1)return null;
@@ -14,9 +16,9 @@ function githubIssueEvent(issue){
  if(body.startsWith('```'))body=body.replace(/^```(?:json)?\s*\n/i,'').replace(/\n?\s*```$/,'');
  let x;try{x=JSON.parse(body)}catch{return null}
  if(x?.kind!=='mylife.schedule.v1'||typeof x.title!=='string'||typeof x.date!=='string')return null;
- const title=x.title.trim(),date=x.date.trim(),time=String(x.time||'').trim(),category=x.category||'personal';
- if(!title||title.length>100||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T12:00:00Z'))||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!githubCategories.includes(category))return null;
- return {id:'github-issue-'+issue.number,title,date,time,category,note:'',githubIssue:issue.number};
+ const title=x.title.trim(),date=x.date.trim(),time=String(x.time||'').trim(),category=x.category||'personal',owner=x.owner??'shared';
+ if(!title||title.length>100||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T12:00:00Z'))||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!githubCategories.includes(category)||!githubOwners.includes(owner))return null;
+ return {id:'github-issue-'+issue.number,title,date,time,category,owner,note:'',githubIssue:issue.number};
 }
 async function githubIssues(force=false){
  if(!force&&githubCache&&Date.now()-githubCacheAt<60000)return githubCache;
@@ -41,7 +43,7 @@ export function mergeGithubSchedule(state,events){
  for(const event of events){
   if(imported.has(event.githubIssue)||entries.some(e=>e.githubIssue===event.githubIssue||e.id===event.id))continue;
   imported.add(event.githubIssue);
-  if(!entries.concat(fresh).some(e=>e.date===event.date&&e.title===event.title&&(e.time||'')===event.time&&e.category===event.category))fresh.push(event);
+  if(!entries.concat(fresh).some(e=>e.date===event.date&&e.title===event.title&&(e.time||'')===event.time&&e.category===event.category&&ownerOf(e)===ownerOf(event)))fresh.push(event);
  }
  if(imported.size===(state.githubScheduleImported||[]).length)return {changed:false,added:0};
  state.schedule=entries.concat(fresh);state.githubScheduleImported=[...imported];return {changed:true,added:fresh.length};

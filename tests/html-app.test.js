@@ -31,3 +31,22 @@ test('inline schedule and wedding modules retain actual link parsing, upcoming o
  const g=m.weddingModule.weddingGuestScenario(p,t,100);
  assert.equal(g.guaranteed,80);assert.equal(g.projectedMeal,5000000);assert.equal(g.delta,1000000);
 });
+test('person filters distinguish personal and shared events without rewriting old records',()=>{
+ const prefix=inline.split('// ===== 화면 이동 / 여행 / 투자 / 월급 / 데이터 관리 =====')[0].replace(/^import[^\n]+\n/gm,'');
+ const m=vm.runInNewContext(prefix+'\n({scheduleImport,matchesScheduleOwner})',{URLSearchParams});
+ const base='#schedule-add?date=2027-02-13&title=test';
+ assert.equal(m.scheduleImport.parseScheduleLink(base).owner,'shared');
+ assert.equal(m.scheduleImport.parseScheduleLink(base+'&owner=yeongeun').owner,'yeongeun');
+ assert.equal(m.scheduleImport.parseScheduleLink(base+'&owner='+encodeURIComponent('왕영')).owner,'wangyeong');
+ assert.throws(()=>m.scheduleImport.parseScheduleLink(base+'&owner=invalid'));
+ const records=[{owner:'yeongeun'},{owner:'wangyeong'},{owner:'shared'},{}];
+ const match=m.matchesScheduleOwner;
+ assert.equal(records.filter(x=>match(x,'all')).length,4);
+ assert.equal(records.filter(x=>match(x,'yeongeun')).length,1);
+ assert.equal(records.filter(x=>match(x,'wangyeong')).length,1);
+ assert.equal(records.filter(x=>match(x,'shared')).length,2);
+ assert.equal(Object.hasOwn(records[3],'owner'),false);
+ assert.match(inline,/if\(tab==='설정'\)/);
+ const home=inline.split("if(tab==='홈'){")[1].split("if(tab==='설정'){")[0];
+ assert.doesNotMatch(home,/backupPanel\(|GPT에서 가져오기/);
+});

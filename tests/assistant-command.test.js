@@ -38,3 +38,17 @@ test('new wedding item, task, trip, investment, monthly budget preserve untouche
  const s=initial();const {state,changes}=run(s,{type:'wedding.add',name:'새 비용',amount:200,status:'예상'},{type:'wedding.task',name:'준비',done:true},{type:'trip.add',name:'테스트 여행',start:'2027-04-09',end:'2027-04-10'},{type:'investment.add',title:'테스트 투자',amount:1000},{type:'budget.set',mode:'personal',name:'저축',amount:1100000});
  assert.equal(changes.length,5);assert.equal(state.trips[0].days.length,2);assert.equal(state.records['투자'][0].amount,'1000');assert.equal(state.moneyPlan.personal.groups[0].items[0][1],110);assert.equal(state.weddingPlan.tasks[0].done,true);assert.deepEqual(state.edits,s.edits);
 });
+test('schedule owners round trip with backward-compatible common default and precise duplicate matching',()=>{
+ const s=initial();
+ const {state,changes}=run(s,{...add,owner:'yeongeun'},{...add,owner:'wangyeong'},add);
+ assert.deepEqual(state.schedule.map(x=>x.owner),['yeongeun','wangyeong','shared']);
+ assert.match(changes[0].after,/영은/);assert.match(changes[1].after,/왕영/);
+ assert.throws(()=>run(state,{...add,owner:'yeongeun'}));
+ assert.throws(()=>run(s,{...add,owner:'invalid'}));
+ assert.throws(()=>run(state,{type:'schedule.edit',match:{title:add.title,date:add.date},set:{note:'수정'}}));
+ const edited=run(state,{type:'schedule.edit',match:{title:add.title,date:add.date,owner:'wangyeong'},set:{note:'수정'}}).state;
+ assert.equal(edited.schedule[1].note,'수정');assert.equal(edited.schedule[0].note,add.note);
+ const legacy=initial();legacy.schedule.push({id:'legacy',title:add.title,date:add.date,time:add.time,category:add.category});
+ assert.throws(()=>run(legacy,add));
+ assert.equal(run(legacy,{...add,owner:'yeongeun'}).state.schedule.length,2);
+});

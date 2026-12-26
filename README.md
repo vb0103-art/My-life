@@ -4,15 +4,15 @@
 
 ## 한 번만 설정 (운영자)
 
-1. Cloudflare Dashboard에서 D1 데이터베이스 `mylife-private`를 생성합니다. 생성된 ID를 `wrangler.jsonc`의 자리 표시자에 넣습니다. API 토큰, 실제 이메일, 생활 기록, 비공개 데이터는 GitHub에 넣지 않습니다.
-2. Workers 프로젝트 `mylife-couple`을 GitHub의 `vb0103-art/My-life` 저장소와 연결합니다. 운영 브랜치는 **cloudflare**, 루트는 저장소 루트, 빌드 명령은 `npm test`, 배포 명령은 `npx wrangler deploy`로 지정합니다. Node 24 사용을 권장합니다. 비운영 브랜치 미리보기 빌드/배포는 끄고, 운영 DB에 미리보기를 연결하지 않습니다.
+1. `wrangler.jsonc`는 D1 ID를 지정하지 않습니다. Wrangler 4.45 이상이 첫 배포에서 D1 `DB` 바인딩 리소스를 자동 생성/연결하고 이후 배포는 같은 DB를 사용합니다. 배포 계정에 D1 생성/사용 권한이 필요합니다. API 토큰, 실제 이메일, 생활 기록, 비공개 데이터는 GitHub에 넣지 않습니다.
+2. Workers 프로젝트 `mylife-couple`을 GitHub의 `vb0103-art/My-life` 저장소와 연결합니다. 운영 브랜치는 **cloudflare**, 루트는 저장소 루트, 빌드 명령은 `npm run build` (또는 `npm test`), 배포 명령은 `npm run deploy`로 지정합니다. 배포 명령이 Worker 배포 및 안전한 DB 마이그레이션을 연속 실행합니다. Node 24 사용을 권장합니다. 비운영 브랜치 미리보기 빌드/배포는 끄고, 운영 DB에 미리보기를 연결하지 않습니다.
 3. Worker URL을 Cloudflare Access로 보호합니다. 두 사람의 실제 로그인 이메일만 Allow 정책에 등록합니다 (공개/Everyone 정책 금지). Worker 설정의 환경 변수/시크릿으로 `ACCESS_TEAM_DOMAIN` (예: team.cloudflareaccess.com, https 제외), `ACCESS_AUDIENCE` (Access 애플리케이션의 AUD), `ALLOWED_EMAILS` (실제 두 주소를 쉼표로 구분)를 설정합니다. 저장소에 값 공개 금지. Access 로그인과 별도로 Worker가 JWT 서명/발급자/대상/만료/두 이메일을 검증하며, 무설정 상태에서는 접근이 막힙니다.
-4. 운영 전 D1 migration을 적용합니다: `npx wrangler d1 migrations apply mylife-private --remote`. 새 D1에만 적용합니다. 기존 사이트 데이터는 건드리지 않습니다.
+4. 첫 배포가 끝난 뒤 Worker에 `DB` 바인딩이 실제로 연결됐는지 확인하고 D1 migration 성공 여부를 확인합니다. 기존 DB 데이터는 건드리지 않습니다. 기존 배포 설정이 `npx wrangler deploy`만 실행하도록 되어 있었다면 `npm run deploy`로 변경하고 다시 배포합니다. 실제 생성된 DB 이름과 ID는 대시보드에서 확인합니다.
 5. 기존 사이트의 두 계정에서 최신 서버 기록을 확인하고 편집을 잠시 멈춥니다. 기존 앱 홈의 "백업 내보내기"로 최신 동기화된 백업을 얻습니다. 기존 비공개 사이트 소스 체크아웃과 백업은 공개 저장소 밖에 유지합니다. 아래 스크립트는 기존 비공개 소스의 실제 설정과 여행 원본까지 포함해 새 DB의 최초 초기화용 SQL을 생성합니다. SQL은 절대 커밋하지 않습니다.
 
    ```sh
    node scripts/prepare-private-import.mjs /private/mylife-backup.json /private/site-checkout /private/mylife.private.sql
-   npx wrangler d1 execute mylife-private --remote --file=/private/mylife.private.sql
+   npx wrangler d1 execute DB --remote --file=/private/mylife.private.sql
    ```
 
    새 DB가 비어 있을 때 딱 한 번 실행합니다. 중간 실패 시 원인 확인 전 재시도나 교체를 하지 않습니다. 백업과 SQL은 안전한 비공개 위치에 보관합니다.

@@ -140,7 +140,31 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
       week.append(list);
     }
-    wrapper.append(lead, week);
+    const upcoming = items.filter(item => item.date >= todayKey);
+    const upcomingCard = element('section', 'upcoming-card');
+    const upcomingHead = element('div', 'week-heading');
+    upcomingHead.append(
+      element('h3', '', '다가오는 일정'),
+      element('span', '', upcoming.length + '개 일정'),
+    );
+    upcomingCard.append(upcomingHead);
+    const upcomingList = element('div', 'upcoming-list');
+    if (!upcoming.length) {
+      upcomingList.append(element('p', 'upcoming-empty', '예정된 일정이 없어요.'));
+    } else {
+      const refreshUpcoming = () => { wrapper.remove(); home(target); };
+      upcoming.slice(0, 8).forEach(item => {
+        const row = eventRow(item, refreshUpcoming);
+        row.querySelector('.event-meta').textContent =
+          fullDate.format(localDate(item.date)) + ' · ' + (item.time || '종일');
+        upcomingList.append(row);
+      });
+      if (upcoming.length > 8) {
+        upcomingList.append(button('일정 전체 보기', () => openDate(upcoming[0].date), 'schedule-secondary'));
+      }
+    }
+    upcomingCard.append(upcomingList);
+    wrapper.append(lead, week, upcomingCard);
     target.prepend(wrapper);
   }
 

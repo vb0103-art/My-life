@@ -29,6 +29,10 @@ function render(){dirtyForm=false;nav.replaceChildren();tabs.forEach((t,i)=>{con
     tile.innerHTML='<span class="tile-icon">'+uiIcon(icon)+'</span><span class="tile-copy"><strong>'+name+'</strong><small>'+desc+'</small></span>';
     $('#tiles').append(tile);
   }
+  const ai=document.createElement('article');
+  ai.innerHTML='<h3>GPT에서 가져오기</h3><p class="muted">무료 ChatGPT가 만든 일정·결혼 비용·월 예산 등을 확인하고 공동 기록에 저장하세요.</p>';
+  ai.append(btn('GPT 연결 및 가져오기 →',()=>{location.href='/assistant.html'}));
+  v.append(ai);
   backupPanel();
   return;
 }

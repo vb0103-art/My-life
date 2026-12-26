@@ -150,3 +150,19 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
   .schedule-lead { min-height: 210px; }
   .app-header { margin-bottom: 35px; }
 }
+
+
+/* Upcoming schedule list on the home dashboard */
+.upcoming-card {
+  grid-column: 1 / -1; min-width: 0; padding: 17px; background: #fff;
+  border: 1px solid var(--planner-line); border-radius: 23px;
+  box-shadow: 0 8px 28px #26324d0a;
+}
+.upcoming-card .week-heading { margin-bottom: 12px; }
+.upcoming-list { display: grid; gap: 7px; }
+.upcoming-list .schedule-event { min-height: 56px; }
+.upcoming-list .event-meta { text-align: right; font-size: 12px; }
+.upcoming-empty { margin: 0; padding: 16px 8px; color: var(--muted); text-align: center; background: #f8f9fc; border-radius: 14px; }
+@media (min-width: 650px) {
+  .upcoming-card { padding: 20px; }
+}

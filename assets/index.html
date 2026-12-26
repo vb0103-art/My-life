@@ -17,7 +17,7 @@ main{padding-top:32px}main>small{color:var(--accent);font-weight:750;letter-spac
 article{border-radius:24px;background:linear-gradient(145deg,#1b2740,#141d30);border:1px solid var(--line);box-shadow:0 12px 28px #0003;padding:21px}
 .hero{background:radial-gradient(ellipse at 95% 5%,#5b52a788,transparent 55%),linear-gradient(135deg,#174c65,#253665 60%,#352c59);border-color:#52648b;min-height:180px;overflow:hidden}.hero small{color:#c1e9ff;letter-spacing:1.3px}.hero h2{font-size:26px;margin:10px 0}.hero .amount{font-size:clamp(32px,8vw,48px);letter-spacing:-1.8px;font-variant-numeric:tabular-nums;color:white}.hero p{color:#d9e5fa}
 button{background:#263650;color:#edf4ff;border:1px solid #425475;border-radius:14px;font-weight:650;transition:background .15s,transform .15s}button:active{transform:scale(.97)}button.active{background:linear-gradient(120deg,#82e8d0,#a9c5ff);color:#101e33;border-color:transparent}form>button:last-of-type{background:#87e6cf;color:#122b35;border-color:transparent}input,textarea,select{background:#0d172a;border-color:#354663;border-radius:13px;color:#f5f7ff}input:focus,textarea:focus,select:focus{border-color:var(--accent)}
-#tiles{gap:12px}#tiles button{min-height:110px;font-size:19px;padding:18px;border-radius:22px;box-shadow:0 8px 22px #0002}#tiles button:nth-child(1){background:linear-gradient(135deg,#234e75,#1c304d);border-color:#496f9e;color:#b8d9ff}#tiles button:nth-child(2){background:linear-gradient(135deg,#18594f,#18343c);border-color:#367a72;color:#9ef2d9}#tiles button:nth-child(3){background:linear-gradient(135deg,#59345e,#312a48);border-color:#865887;color:#f2c5ec}#tiles button:nth-child(4){background:linear-gradient(135deg,#624b30,#353042);border-color:#8f7550;color:#ffe0a7}
+#tiles{gap:12px}#tiles button{min-height:110px;font-size:19px;padding:18px;border-radius:22px;box-shadow:0 8px 22px #0002}#tiles button[data-tile="plane"]{background:linear-gradient(135deg,#234e75,#1c304d);border-color:#496f9e;color:#b8d9ff}#tiles button[data-tile="chart"]{background:linear-gradient(135deg,#18594f,#18343c);border-color:#367a72;color:#9ef2d9}#tiles button[data-tile="heart"]{background:linear-gradient(135deg,#59345e,#312a48);border-color:#865887;color:#f2c5ec}#tiles button[data-tile="wallet"]{background:linear-gradient(135deg,#624b30,#353042);border-color:#8f7550;color:#ffe0a7}
 .overview-grid{gap:12px}.overview-grid article{border-radius:19px;padding:16px;border-top:3px solid var(--blue)}.overview-grid article:nth-child(1){border-top-color:var(--accent)}.overview-grid article:nth-child(2){border-top-color:var(--blue)}.overview-grid article:nth-child(3){border-top-color:var(--violet)}.overview-grid article:nth-child(4){border-top-color:var(--amber)}.overview-grid h2{font-variant-numeric:tabular-nums;letter-spacing:-.8px}.overview-grid article:nth-child(1) h2{color:var(--accent)}.overview-grid article:nth-child(2) h2{color:var(--blue)}.overview-grid article:nth-child(3) h2{color:var(--violet)}.overview-grid article:nth-child(4) h2{color:var(--amber)}
 #moneyModes{padding:4px;background:#0b172b66;border-radius:16px;gap:5px}#moneyModes button{flex:1;font-size:13px;white-space:nowrap}#moneyBar{height:24px!important;margin:18px 0}#moneyBar>div+div{border-left:2px solid #152037}#moneyLegend p{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:13px}#moneyLegend p:nth-child(-n+4):before{content:'';width:10px;height:10px;flex:none;border-radius:4px;background:#65bda3}#moneyLegend p:nth-child(2):before{background:#779bd5}#moneyLegend p:nth-child(3):before{background:#b19ad5}#moneyLegend p:nth-child(4):before{background:#d5ad72}#moneyLegend p:last-child{color:#b6c4dc}#moneyForm h3{margin:24px 0 12px;padding:10px 12px;background:#26354e;border-radius:12px;color:#c6d8ff}#moneyForm label{color:#c5d0e4}#moneyForm input{font-variant-numeric:tabular-nums}#projection>div{border-bottom:1px solid #2b3954}#goals p{background:#202e47;border-radius:12px;padding:12px 14px}
 nav{background:#111a2bef;backdrop-filter:blur(18px);border-color:#344361;gap:6px;padding-top:9px}nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;min-height:57px;background:transparent;border-color:transparent;color:#b2c1d9}nav button:before{font-size:20px;line-height:1.1;content:'⌂'}nav button:nth-child(2):before{content:'✈'}nav button:nth-child(3):before{content:'↗'}nav button:nth-child(4):before{content:'♡'}nav button:nth-child(5):before{content:'₩'}nav button.active{background:#263b59;color:#a1f0db;border-color:#405a79}
@@ -34,10 +34,10 @@ article{background:#fff;border-color:#e1e7f0;box-shadow:0 6px 24px #263b6210}
 .hero small{color:#42628a}.hero p{color:#465d78}.hero .amount{color:#17243a}
 button{background:#edf2fa;color:#304768;border-color:#dce5f1}button.active{background:#2468d5;color:white;border-color:transparent}form>button:last-of-type{background:#087e70;color:white}
 input,textarea,select{background:#f8faff;color:#17243a;border-color:#d9e2ef}
-#tiles button:nth-child(1){background:linear-gradient(135deg,#e0efff,#f1f7ff);border-color:#d0e2fa;color:#245caa}
-#tiles button:nth-child(2){background:linear-gradient(135deg,#d9f6ec,#effbf7);border-color:#c9eade;color:#087e70}
-#tiles button:nth-child(3){background:linear-gradient(135deg,#f6e2f1,#fff4fa);border-color:#efd4e8;color:#9a477d}
-#tiles button:nth-child(4){background:linear-gradient(135deg,#fff0d2,#fff9ed);border-color:#f1e0bd;color:#a76815}
+#tiles button[data-tile="plane"]{background:linear-gradient(135deg,#e0efff,#f1f7ff);border-color:#d0e2fa;color:#245caa}
+#tiles button[data-tile="chart"]{background:linear-gradient(135deg,#d9f6ec,#effbf7);border-color:#c9eade;color:#087e70}
+#tiles button[data-tile="heart"]{background:linear-gradient(135deg,#f6e2f1,#fff4fa);border-color:#efd4e8;color:#9a477d}
+#tiles button[data-tile="wallet"]{background:linear-gradient(135deg,#fff0d2,#fff9ed);border-color:#f1e0bd;color:#a76815}
 .overview-grid article:nth-child(1){background:#f1fcf8}.overview-grid article:nth-child(2){background:#f2f7ff}.overview-grid article:nth-child(3){background:#f8f4ff}.overview-grid article:nth-child(4){background:#fffbf1}
 #moneyModes{background:#ffffff80}#moneyBar{background:#e7edf5!important}#moneyBar>div+div{border-left:2px solid white}#moneyLegend p:last-child{color:#64748b}
 #moneyForm h3{background:#edf3fc;color:#304768}#moneyForm label{color:#475569}#projection>div{border-bottom-color:#e1e7f0}#goals p{background:#f1f5fb}
@@ -122,6 +122,9 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .home-tools h2, #view > h2 { font-size: 20px; margin: 0 0 10px; }
 .home-tools #tiles { margin: 0 0 26px; }
 .home-tools #tiles button { gap: 10px; min-height: 112px; }
+.home-tools #tiles button[data-tile="calendar"] { grid-column: 1 / -1; min-height: 90px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; background: linear-gradient(135deg,#e8e4ff,#f6f4ff); color: #4c41bd; border-color: #ddd6ff; }
+.home-tools #tiles button[data-tile="calendar"] .tile-arrow { position: static; margin-left: auto; font-size: 23px; }
+.home-tools #tiles button:focus-visible { outline: 2px solid var(--planner-accent); outline-offset: 3px; }
 .home-tools .tile-copy small { font-size: 13px; }
 .planner-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px; }
 /* Person filter: separate from event category, with consistent colors on the calendar. */
@@ -1009,10 +1012,12 @@ function render(){dirtyForm=false;nav.replaceChildren();tabs.forEach((t,i)=>{con
   tools.className='home-tools';
   tools.innerHTML='<h2>내 관리 항목</h2><div class="grid" id="tiles"></div>';
   v.append(tools);
-  const tiles=[['여행','일정 · 숙소 · 경비','plane'],['투자','자산 · 투자 기록','chart'],['결혼','미래 계획 · 준비','heart'],['월급','수입 · 지출 · 저축','wallet']];
+  const tiles=[['일정','영은 · 왕영 · 공통 일정','calendar'],['여행','일정 · 숙소 · 경비','plane'],['투자','자산 · 투자 기록','chart'],['결혼','미래 계획 · 준비','heart'],['월급','수입 · 지출 · 저축','wallet']];
   for(const [name,desc,icon] of tiles){
     const tile=btn(name,()=>show(name));
+    tile.dataset.tile=icon;
     tile.innerHTML='<span class="tile-icon">'+uiIcon(icon)+'</span><span class="tile-copy"><strong>'+name+'</strong><small>'+desc+'</small></span>';
+    if(icon==='calendar')tile.insertAdjacentHTML('beforeend','<span class="tile-arrow" aria-hidden="true">›</span>');
     $('#tiles').append(tile);
   }
   return;

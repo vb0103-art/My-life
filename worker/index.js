@@ -1,4 +1,5 @@
 import {verifyAccess} from "./auth.js";
+import {migrate,migrationStatus} from "./migration.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const valid=s=>s&&typeof s==='object'&&!Array.isArray(s)&&Array.isArray(s.trips)&&s.records&&typeof s.records==='object'&&!Array.isArray(s.records)&&s.edits&&typeof s.edits==='object'&&!Array.isArray(s.edits);
 // GitHub issue inbox: public, read-only source; only the two designated accounts can submit.
@@ -53,6 +54,11 @@ export default {async fetch(request,env){
  if(!user)return protect(new Response('로그인이 필요하거나 공유 권한이 없는 계정입니다.',{status:403}));
  if(!env.DB||!env.ASSETS)return json({error:'이전 설정 대기 중입니다.'},503);
  try{
+ if(u.pathname==='/api/migration-status'){
+  if(request.method!=='GET')return json({error:'Method not allowed'},405);
+  return json(await migrationStatus(env.DB));
+ }
+ if(u.pathname==='/api/migrate')return await migrate(request,env.DB);
  if(u.pathname==='/api/private-config'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   const row=await env.DB.prepare('SELECT body FROM life_config WHERE id=?').bind(SHARED_ID).first();

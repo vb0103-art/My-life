@@ -8,7 +8,7 @@
 2. Workers 프로젝트 `mylife-couple`을 GitHub의 `vb0103-art/My-life` 저장소와 연결합니다. 운영 브랜치는 **cloudflare**, 루트는 저장소 루트, 빌드 명령은 `npm run build` (또는 `npm test`), 배포 명령은 `npm run deploy`로 지정합니다. 배포 명령이 Worker 배포 및 안전한 DB 마이그레이션을 연속 실행합니다. Node 24 사용을 권장합니다. 비운영 브랜치 미리보기 빌드/배포는 끄고, 운영 DB에 미리보기를 연결하지 않습니다.
 3. Worker URL을 Cloudflare Access로 보호합니다. 두 사람의 실제 로그인 이메일만 Allow 정책에 등록합니다 (공개/Everyone 정책 금지). Worker 설정의 환경 변수/시크릿으로 `ACCESS_TEAM_DOMAIN` (예: team.cloudflareaccess.com, https 제외), `ACCESS_AUDIENCE` (Access 애플리케이션의 AUD), `ALLOWED_EMAILS` (실제 두 주소를 쉼표로 구분)를 설정합니다. 저장소에 값 공개 금지. Access 로그인과 별도로 Worker가 JWT 서명/발급자/대상/만료/두 이메일을 검증하며, 무설정 상태에서는 접근이 막힙니다.
 4. 첫 배포가 끝난 뒤 Worker에 `DB` 바인딩이 실제로 연결됐는지 확인하고 D1 migration 성공 여부를 확인합니다. 기존 DB 데이터는 건드리지 않습니다. 기존 배포 설정이 `npx wrangler deploy`만 실행하도록 되어 있었다면 `npm run deploy`로 변경하고 다시 배포합니다. 실제 생성된 DB 이름과 ID는 대시보드에서 확인합니다.
-5. 기존 사이트의 두 계정에서 최신 서버 기록을 확인하고 편집을 잠시 멈춥니다. 기존 앱 홈의 "백업 내보내기"로 최신 동기화된 백업을 얻습니다. 기존 비공개 사이트 소스 체크아웃과 백업은 공개 저장소 밖에 유지합니다. 아래 스크립트는 기존 비공개 소스의 실제 설정과 여행 원본까지 포함해 새 DB의 최초 초기화용 SQL을 생성합니다. SQL은 절대 커밋하지 않습니다.
+5. 기존 사이트의 두 계정에서 최신 서버 기록을 확인하고 편집을 잠시 멈춥니다. 운영 Worker의 `/migrate.html`을 열면, 두 사람 중 로그인한 사용자가 기존 앱의 최신 `mylife-backup.json`과 비공개로 전달받은 원본 설정 파일을 선택하여 한 번만 이전할 수 있습니다. 기존 DB에 기록이 있다면 이 기능은 실행을 거부합니다. 업로드 파일들을 공개 GitHub에 첨부하거나 이슈에 올리지 않습니다. CLI로 진행할 때는 다음 방법을 사용합니다. 기존 앱 홈의 "백업 내보내기"로 최신 동기화된 백업을 얻습니다. 기존 비공개 사이트 소스 체크아웃과 백업은 공개 저장소 밖에 유지합니다. 아래 스크립트는 기존 비공개 소스의 실제 설정과 여행 원본까지 포함해 새 DB의 최초 초기화용 SQL을 생성합니다. SQL은 절대 커밋하지 않습니다.
 
    ```sh
    node scripts/prepare-private-import.mjs /private/mylife-backup.json /private/site-checkout /private/mylife.private.sql

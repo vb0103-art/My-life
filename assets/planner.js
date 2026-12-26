@@ -1,3 +1,4 @@
+import {schedulePrompt,githubSchedulePrompt,githubRepo} from './schedule-import.js';
 const categories = {
   personal: '개인',
   work: '업무',
@@ -59,10 +60,30 @@ function button(label, action, className = '', icon = '', iconOnly = false) {
   return node;
 }
 
-export function createPlanner({ getState, save, trips, navigate, openTrip }) {
+// Upcoming events use the shared Korea calendar date even when a device is abroad.
+const koreaClock = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function koreaNow(now) {
+  const parts = Object.fromEntries(koreaClock.formatToParts(now).map(p => [p.type,p.value]));
+  return {date:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute};
+}
+export function upcomingEvents(items, now = new Date()) {
+  const today = koreaNow(now);
+  return items.filter(item => {
+    if (typeof item?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || !item.title) return false;
+    if (item.date !== today.date) return item.date > today.date;
+    return !/^\d{2}:\d{2}$/.test(item.time || '') || item.time >= today.time;
+  }).sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||'') || a.title.localeCompare(b.title,'ko'));
+}
+function upcomingDayLabel(date, today) {
+  const days = Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000);
+  return days === 0 ? '오늘' : days === 1 ? '내일' : 'D-'+days;
+}
+
+export function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }) {
   let selected = dateKey(new Date());
   let month = selected.slice(0, 7);
   let category = 'all';
+  let upcomingSelection = null;
 
   function events() {
     const state = getState();
@@ -99,6 +120,63 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
     return row;
   }
 
+  function upcomingCard(items, todayKey) {
+    const card = element('section', 'upcoming-card');
+    const head = element('div', 'upcoming-heading');
+    const title = element('h3', '', '다가오는 일정');
+    const count = element('span', 'upcoming-count', items.length ? items.length+'개 예정' : '');
+    head.append(title, count);
+    card.append(head);
+    if (!items.length) {
+      const empty = element('div', 'upcoming-empty');
+      empty.innerHTML = plannerIcon('calendar');
+      empty.append(element('strong', '', '다가오는 일정이 없어요.'), element('p', '', '일정을 등록하면 여기에 표시돼요.'));
+      empty.append(button('일정 추가', () => editEvent(null, todayKey, () => openDate(todayKey)), 'schedule-secondary', 'plus'));
+      card.append(empty);
+      return card;
+    }
+    const eventKey = item => item.id || [item.tripId,item.tripDay,item.date,item.time,item.title].join('|');
+    let index = Math.max(0,items.findIndex(item => eventKey(item) === upcomingSelection));
+    const content = element('div', 'upcoming-content');
+    content.setAttribute('aria-live','polite');
+    const controls = element('div','upcoming-controls');
+    const prev = button('이전', () => shift(-1), 'upcoming-nav', 'previous');
+    const next = button('다음', () => shift(1), 'upcoming-nav');
+    next.append(document.createRange().createContextualFragment(plannerIcon('next')));
+    const position = element('span','upcoming-position');
+    controls.append(prev,position,next);
+    function shift(delta) {
+      index = Math.min(items.length-1, Math.max(0,index+delta));
+      upcomingSelection = index === 0 ? null : eventKey(items[index]);
+      paint();
+    }
+    function paint() {
+      const item = items[index];
+      const date = localDate(item.date);
+      const panel = element('div','upcoming-event');
+      panel.dataset.color = item.category || 'personal';
+      const metadata = element('div','upcoming-meta');
+      metadata.append(element('span','upcoming-category',categories[item.category]||'일정'),element('span','upcoming-dday',upcomingDayLabel(item.date,todayKey)));
+      const eventTitle = element('h4','upcoming-title',item.title);
+      const when = element('p','upcoming-date');
+      when.innerHTML = plannerIcon('calendar');
+      when.append(element('span','',new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(date)));
+      const time = element('p','upcoming-time');
+      time.innerHTML = plannerIcon('clock');
+      time.append(element('span','',item.time||'종일'));
+      panel.append(metadata,eventTitle,when,time);
+      if (item.note) panel.append(element('p','upcoming-note',item.note));
+      panel.append(button('일정 보기',()=>openDate(item.date),'upcoming-detail'));
+      content.replaceChildren(panel);
+      position.textContent = (index+1)+' / '+items.length;
+      prev.disabled = index===0;
+      next.disabled = index===items.length-1;
+    }
+    card.append(content,controls);
+    paint();
+    return card;
+  }
+
   function home(target) {
     const today = new Date();
     const todayKey = dateKey(today);
@@ -133,7 +211,15 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       strip.append(day);
     });
     week.append(head, strip);
-    wrapper.append(lead, week);
+    if (daily.length) {
+      const list = element('div', 'home-agenda');
+      const refresh = () => { wrapper.remove(); home(target); };
+      daily.slice(0, 3).forEach(item => list.append(eventRow(item, refresh)));
+      if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
+      week.append(list);
+    }
+    const upcoming = upcomingEvents(items, today);
+    wrapper.append(lead, upcomingCard(upcoming, koreaNow(today).date), week);
     target.prepend(wrapper);
   }
 
@@ -240,43 +326,44 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
     agendaDay.forEach(item => list.append(eventRow(item, () => redraw('#day-' + selected))));
     agenda.append(list);
     layout.append(panel, agenda);
-    const upcoming = events().filter(item => item.date >= today && (category === 'all' || item.category === category));
-    const upcomingCard = element('section', 'planner-card upcoming-card');
-    const upcomingHead = element('div', 'week-heading');
-    upcomingHead.append(element('h3', '', '다가오는 일정'), element('span', '', upcoming.length + '개 일정'));
-    const upcomingList = element('div', 'upcoming-list');
-    if (!upcoming.length) {
-      upcomingList.append(element('p', 'upcoming-empty', '예정된 일정이 없어요.'));
-    } else {
-      upcoming.forEach(item => {
-        const row = eventRow(item, () => redraw());
-        row.querySelector('.event-meta').textContent =
-          fullDate.format(localDate(item.date)) + ' · ' + (item.time || '종일') +
-          ' · ' + (categories[item.category] || '기타');
-        upcomingList.append(row);
-      });
-    }
-    upcomingCard.append(upcomingHead, upcomingList);
     const view = element('section', 'planner-view');
-    view.append(head, filters, layout, upcomingCard);
+    const assist=element('details','planner-card schedule-assist');
+    assist.append(element('summary','','ChatGPT에서 일정 가져오기'));
+    assist.append(element('p','','무료 ChatGPT에도 아래 연결 문구를 한 번 붙여넣어 두세요. 이후 일정을 말하고 생성된 링크를 누르면, 앱에서 확인 후 저장할 수 있어요.'));
+    const prompt=element('textarea','schedule-copy-text');prompt.readOnly=true;prompt.rows=3;prompt.value=schedulePrompt(location.origin);prompt.setAttribute('aria-label','ChatGPT 일정 연결 문구');
+    const copy=button('연결 문구 복사',async()=>{try{await navigator.clipboard.writeText(prompt.value);copy.textContent='복사 완료';}catch{prompt.focus();prompt.select();alert('선택한 문구를 복사해 주세요.')}},'schedule-secondary');
+    assist.append(prompt,copy);
+    const git=element('details','planner-card schedule-assist');
+    git.append(element('summary','','GitHub 공동 일정 관리'));
+    git.append(element('p','','두 사람의 ChatGPT에서 GitHub 이슈를 생성하면 앱을 열 때 일정을 가져와요. 공개 저장소이므로 개인정보와 민감한 일정은 올리지 마세요.'));
+    const gitPrompt=element('textarea','schedule-copy-text');gitPrompt.readOnly=true;gitPrompt.rows=3;gitPrompt.value=githubSchedulePrompt();gitPrompt.setAttribute('aria-label','GitHub 연결 문구');
+    const gitCopy=button('GitHub 연결 문구 복사',async()=>{try{await navigator.clipboard.writeText(gitPrompt.value);gitCopy.textContent='복사 완료'}catch{gitPrompt.focus();gitPrompt.select();alert('선택한 문구를 복사해 주세요.')}},'schedule-secondary');
+    const status=element('p','agenda-count','공개 일정 요청만 가져옵니다.');
+    const refresh=button('지금 가져오기',async()=>{refresh.disabled=true;status.textContent='가져오는 중…';try{const n=await syncGithub(true);status.textContent=n===null?'이전 작업 저장 중 · 잠시 후 재시도':n?'새 일정 '+n+'건 등록됨':'새 일정이 없습니다.';}catch(e){status.textContent='가져오지 못했습니다. '+e.message}finally{refresh.disabled=false}},'schedule-secondary');
+    const repoLink=element('a','', 'GitHub 이슈 열기');repoLink.href='https://github.com/'+githubRepo+'/issues';repoLink.target='_blank';repoLink.rel='noopener';
+    const gitActions=element('div','schedule-actions');gitActions.append(gitCopy,refresh,repoLink);
+    git.append(gitPrompt,gitActions,status);
+    view.append(head, filters, layout, assist, git);
     target.replaceChildren(view);
   }
 
-  function editEvent(item, date, redraw, initialCategory = category === 'all' ? 'personal' : category) {
+  function editEvent(item, date, redraw, initialCategory = category === 'all' ? 'personal' : category, draft = null) {
+    const initial=item||draft;
     const dialog = element('dialog', 'schedule-dialog');
     const form = element('form');
     const head = element('div', 'dialog-heading');
-    const title = element('h2', '', item ? '일정 수정' : '새 일정');
+    const title = element('h2', '', item ? '일정 수정' : draft ? 'ChatGPT 일정 확인' : '새 일정');
     title.id = 'schedule-dialog-title';
     dialog.setAttribute('aria-labelledby', title.id);
     head.append(title, button('닫기', () => dialog.close(), 'calendar-control', 'close', true));
     form.append(head);
+    if(draft)form.append(element('p','agenda-count','내용을 확인한 다음 저장하면 두 사람의 앱에 반영돼요.'));
     const fields = [
-      ['제목', 'title', 'text', item?.title ?? ''],
+      ['제목', 'title', 'text', initial?.title ?? ''],
       ['날짜', 'date', 'date', date],
-      ['시간 (선택)', 'time', 'time', item?.time ?? ''],
-      ['분류', 'category', 'select', item?.category ?? initialCategory],
-      ['메모 (선택)', 'note', 'textarea', item?.note ?? ''],
+      ['시간 (선택)', 'time', 'time', initial?.time ?? ''],
+      ['분류', 'category', 'select', initial?.category ?? initialCategory],
+      ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],
     ];
     const grid = element('div', 'dialog-fields');
     for (const [label, key, type, value] of fields) {
@@ -333,6 +420,9 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       const state = getState();
       const saved = { ...values, note: values.note.trim(), id: item?.id ?? crypto.randomUUID() };
       const entries = Array.isArray(state.schedule) ? state.schedule : [];
+      if(draft&&entries.some(e=>e.date===saved.date&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&(e.note||'')===saved.note)){
+        alert('이미 동일한 일정이 등록되어 있어요.');dialog.close();redraw();return;
+      }
       state.schedule = item ? entries.map(event => event.id === item.id ? saved : event) : [...entries, saved];
       if (!save()) {
         if (entries.length) state.schedule = entries;
@@ -351,5 +441,10 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
     dialog.showModal();
   }
 
-  return { home, render };
+  function importDraft(draft){
+    openDate(draft.date);
+    editEvent(null,draft.date,()=>navigate(),draft.category,draft);
+  }
+  return { home, render, importDraft };
 }
+

@@ -1,4 +1,11 @@
-// DEMO ONLY. Production values are stored separately; never replace the private module.
-export function createMoneyDefaults(){return {"mode":"personal","personal":{"income":[0,0],"groups":[{"name":"저축 / 투자","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0]]},{"name":"고정지출","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0],["예시 항목 4",0],["예시 항목 5",0],["예시 항목 6",0]]},{"name":"구독료","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0],["예시 항목 4",0],["예시 항목 5",0],["예시 항목 6",0]]},{"name":"생활비","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0],["예시 항목 4",0]]}],"annual":[["예시 연간 비용 1",0],["예시 연간 비용 2",0],["예시 연간 비용 3",0]]},"married":{"income":[0,0],"groups":[{"name":"저축","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0]]},{"name":"고정지출","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0],["예시 항목 4",0],["예시 항목 5",0],["예시 항목 6",0]]},{"name":"생활비","items":[["예시 항목 1",0],["예시 항목 2",0],["예시 항목 3",0]]}]}};}
-export async function loadOriginalTrip(){return {id:'demo-trip',name:'예시 여행',start:'2030-01-01',end:'2030-01-02',days:[],stays:[],expenses:[]};}
-export function defaultTripPeople(){return 1;}
+// User configuration is private and delivered only after authenticated requests.
+let config;
+export async function loadOriginalTrip(){
+ const r=await fetch('/api/private-config',{cache:'no-store',credentials:'same-origin'});
+ if(!r.ok)throw Error('기존 데이터 이전 또는 로그인 확인이 필요합니다.');
+ config=await r.json();
+ if(!config?.moneyDefaults||!config?.originalTrip||!config.originalTrip.id)throw Error('개인 설정 이전이 완료되지 않았습니다.');
+ return structuredClone(config.originalTrip);
+}
+export function createMoneyDefaults(){if(!config)throw Error('개인 설정이 아직 없습니다.');return structuredClone(config.moneyDefaults)}
+export function defaultTripPeople(trip){return trip.id===config?.originalTrip?.id?Number(config.originalTripPeople)||1:1}

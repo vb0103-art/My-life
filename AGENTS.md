@@ -1,7 +1,7 @@
-# MY LIFE 공동 개발 지침
-- 이 작업의 기준 브랜치는 `shared-ui` (main 아님).
-- 먼저 사용자가 요청한 화면 또는 기능을 읽고 변경용 브랜치에서 수정한다. 기존 기능 및 데이터 구조를 보존한다.
-- 수정 가능 파일: assets/index.html, assets/app.js, assets/planner.js, assets/planner.css, assets/wedding.js, assets/ui.css, assets/schedule-import.js, assets/manifest.webmanifest, assets/icon.svg.
-- 실제 DB 접근·인증·네트워크 동기화는 비공개 사이트가 담당한다. assets/cloud-sync.js와 private-config.js는 demo 전용이므로 수정해서 실제 앱에 반영하려 하지 않는다. 데이터나 개인정보, 계약 내역 및 비밀 토큰을 소스에 넣지 않는다.
-- 한국어, 모바일 우선, 라이트 모드를 유지한다. 임의로 실사용 DB 데이터를 수정하지 않는다.
-- 검증 후 shared-ui를 대상으로 PR을 연다. 실제 배포 권한은 소유자에게 있다. “PR 생성 완료, 소유자 검토 및 배포 대기”로 정확히 안내하고 PR URL을 제공한다. 배포했다고 허위 안내하지 않는다.
+# MY LIFE 공동 관리
+- Cloudflare 운영 브랜치는 `cloudflare`; 기존 main과 shared-ui는 다른 배포/개발 경로이므로 수정하지 않는다.
+- 사용자 요청에 필요한 변경만 브랜치에서 개발하고 기존 기능, 한국어 모바일 라이트 UI, 데이터 스키마를 보존한다.
+- 실제 개인 데이터는 Access로 보호된 D1에만 있다. 이메일, 키, 비공개 설정·여행 정보, 계약, 백업 및 SQL을 공개 GitHub에 넣지 않는다.
+- 인증은 서명된 Access JWT로만 검증한다. 인증 우회, CORS 완화, allowlist 공개, 데이터 미이전 상태의 빈 데이터 초기화를 금지한다.
+- `npm test`와 변경 기능 검증을 거쳐 cloudflare 대상으로 PR을 만든다. 운영 브랜치 병합 이후 Cloudflare 배포 상태를 확인하고 실제 성공 전에는 완료됐다고 주장하지 않는다.
+- 두 계정 모두 자기 ChatGPT/GitHub 계정으로 개발한다. 로그인 공유 불필요.

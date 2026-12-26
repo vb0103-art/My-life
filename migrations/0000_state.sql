@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS life_state (
+  user_id TEXT PRIMARY KEY NOT NULL,
+  body TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL
+);

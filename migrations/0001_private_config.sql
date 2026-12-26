@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS life_config (
+  id TEXT PRIMARY KEY NOT NULL,
+  body TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS private_assets (
+  path TEXT PRIMARY KEY NOT NULL,
+  content_type TEXT NOT NULL,
+  body TEXT NOT NULL
+);

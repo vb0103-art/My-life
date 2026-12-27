@@ -180,8 +180,15 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .calendar-day.outside-month { background: white; color: #64748b; }
 .calendar-day[aria-pressed="true"] { border-color: #a59ae6; background: var(--planner-soft); }
 .day-number { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.weekday[data-weekday="0"], .week-day[data-weekday="0"] > span:first-child, .calendar-day[data-weekday="0"]:not(.outside-month) .day-number {color:#c75c62;}
+.weekday[data-weekday="6"], .week-day[data-weekday="6"] > span:first-child, .calendar-day[data-weekday="6"]:not(.outside-month) .day-number {color:#3977b6;}
 .calendar-day[aria-current="date"] .day-number { background: var(--planner-accent); color: white; }
+.calendar-day[aria-current="date"][data-weekday] .day-number {color:white;}
 .day-chip { width: 12px; height: 4px; border-radius: 999px; font-size: 0; background: var(--category, var(--planner-accent)); }
+.day-chip[data-span] {width:100%;height:6px;border-radius:2px;}
+.day-chip[data-span="start"] {border-radius:5px 2px 2px 5px;}
+.day-chip[data-span="end"] {border-radius:2px 5px 5px 2px;}
+.event-range {font-size:12px;color:var(--muted);line-height:1.4;}
 .extra-events { font-size: 11px; line-height: 1; color: var(--muted); }
 .agenda-card { padding: 16px; }
 .agenda-count { margin: 2px 0 13px; }
@@ -210,6 +217,9 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .dialog-field { min-width: 0; font-size: 14px; font-weight: 700; }
 .dialog-field select, .dialog-field input, .dialog-field textarea { font-size: 16px; padding: 8px; font-weight: 500; min-width: 0; }
 .field-title, .field-note, .field-category, .field-owner { grid-column: 1 / -1; }
+.dialog-field input[type="date"]{width:100%;box-sizing:border-box;min-width:0;}
+.range-summary {font-size:13px;color:var(--muted);margin:5px 0 14px;line-height:1.4;}
+@media(max-width:350px){.field-date,.field-endDate{grid-column:1 / -1;}}
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .dialog-actions > button { margin: 0; }
 .dialog-actions .schedule-delete { margin-right: auto; }
@@ -226,6 +236,7 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
   .week-heading { margin-bottom: 15px; }
   .month-grid { gap: 5px; }
   .calendar-day { align-items: flex-start; min-height: 76px; gap: 3px; padding: 4px; }
+  .day-chip[data-span] {height:auto;}
   .day-chip { display: block; text-align: left; width: 100%; height: auto; padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--category-bg); color: var(--category-ink); font-size: 12px; border-radius: 4px; }
 }
 @media (min-width: 900px) {
@@ -280,6 +291,10 @@ import {startSync,queueSync,flush,pullSync,watchSync,syncGithub} from './cloud-s
 const scheduleOwners = {yeongeun:'영은',wangyeong:'왕영',shared:'공통'};
 const scheduleOwner = value => Object.hasOwn(scheduleOwners,value) ? value : 'shared';
 const matchesScheduleOwner = (entry, owner) => owner === 'all' || scheduleOwner(entry.owner) === owner;
+// Inclusive ranges; old records without an endDate are single-day events.
+const validScheduleDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date+'T12:00:00Z')) && new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date;
+const scheduleEndDate = item => validScheduleDate(item.endDate) && item.endDate >= item.date ? item.endDate : item.date;
+const scheduleOverlaps = (item, start, end = start) => validScheduleDate(item.date) && item.date <= end && scheduleEndDate(item) >= start;
 
 // ===== 무료 GPT 일정 링크 도우미 =====
 const scheduleImport = (() => {
@@ -296,12 +311,12 @@ function parseScheduleLink(hash){
  const note=(p.get('note')||'').trim();
  const ownerValue=(p.get('owner')||'shared').trim();
  const owner=Object.hasOwn(scheduleOwners,ownerValue)?ownerValue:Object.keys(scheduleOwners).find(k=>scheduleOwners[k]===ownerValue);
- const validDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().slice(0,10)===date;
- if(!validDate||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||!owner||note.length>1000)throw Error('날짜, 제목, 시간 또는 분류가 올바르지 않습니다.');
- return {date,title,time,category,note,owner};
+ const endDate=(p.get('endDate')||date).trim();
+ if(!validScheduleDate(date)||!validScheduleDate(endDate)||endDate<date||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||!owner||note.length>1000)throw Error('날짜, 제목, 시간 또는 분류가 올바르지 않습니다.');
+ return {date,...(endDate!==date?{endDate}:{}),title,time,category,note,owner};
 }
 function schedulePrompt(origin){
- return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 날짜(한국 시간, YYYY-MM-DD), 제목, 시간(HH:mm, 없으면 빈 값), 대상(yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal, work, wedding, travel 중 하나), 메모를 정리해. 대상을 모르면 질문해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title과 note는 URL 인코딩하고 다른 값도 필요하면 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&owner=shared&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
+ return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 시작일(date, 한국 시간, YYYY-MM-DD), 종료일(endDate, 하루 일정이면 시작일과 동일), 제목, 시작일 시간(HH:mm, 없으면 빈 값), 대상(yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal, work, wedding, travel 중 하나), 메모를 정리해. 대상을 모르면 질문해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title과 note는 URL 인코딩하고 다른 값도 필요하면 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&endDate=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&owner=shared&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
 }
 
 const githubRepo='vb0103-art/My-life';
@@ -321,7 +336,7 @@ const categories = {
   wedding: '결혼',
   travel: '여행',
 };
-const weekdayNames = ['월', '화', '수', '목', '금', '토', '일'];
+const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
 const fullDate = new Intl.DateTimeFormat('ko-KR', {
   month: 'long', day: 'numeric', weekday: 'long',
 });
@@ -356,7 +371,14 @@ function offsetDate(date, days) {
 }
 
 function weekStart(date) {
-  return offsetDate(date, -((date.getDay() + 6) % 7));
+  return offsetDate(date, -date.getDay());
+}
+
+function scheduleRangeLabel(item, includeYear = false) {
+  const end = scheduleEndDate(item);
+  const fmt = new Intl.DateTimeFormat('ko-KR', { ...(includeYear ? {year:'numeric'} : {}), month:'long', day:'numeric', weekday:'short' });
+  const from = fmt.format(localDate(item.date));
+  return end === item.date ? from : from+' ~ '+fmt.format(localDate(end));
 }
 
 function element(tag, className, content) {
@@ -385,7 +407,9 @@ function koreaNow(now) {
 function upcomingEvents(items, now = new Date()) {
   const today = koreaNow(now);
   return items.filter(item => {
-    if (typeof item?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || !item.title) return false;
+    if (!validScheduleDate(item?.date) || !item.title) return false;
+    const end = scheduleEndDate(item);
+    if (end > item.date) return end >= today.date;
     if (item.date !== today.date) return item.date > today.date;
     return !/^\d{2}:\d{2}$/.test(item.time || '') || item.time >= today.time;
   }).sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||'') || a.title.localeCompare(b.title,'ko'));
@@ -463,8 +487,10 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     const content = element('span', 'event-content');
     content.append(element('strong', '', item.title));
     const tags=element('span','event-tags');tags.append(ownerBadge(item),element('span','event-category',categories[item.category]||'일정'));content.append(tags);
+    const multiDay=scheduleEndDate(item)!==item.date;
+    if(multiDay)content.append(element('span','event-range',scheduleRangeLabel(item)));
     if (item.note) content.append(element('span', 'event-note', item.note));
-    row.append(content, element('span', 'event-meta', item.time || '종일'));
+    row.append(content, element('span', 'event-meta', multiDay?(item.time?'시작 '+item.time:'기간 일정'):(item.time || '종일')));
     return row;
   }
 
@@ -525,23 +551,23 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         return;
       }
       const item = items[index];
-      const date = localDate(item.date);
+      const ongoing = item.date < todayKey && scheduleEndDate(item) >= todayKey;
       const panel = element('div','upcoming-event');
       panel.dataset.color = item.category || 'personal';
       panel.dataset.owner = scheduleOwner(item.owner);
       const metadata = element('div','upcoming-meta');
       const tags=element('div','upcoming-tags');tags.append(ownerBadge(item),element('span','upcoming-category',categories[item.category]||'일정'));
-      metadata.append(tags,element('span','upcoming-dday',upcomingDayLabel(item.date,todayKey)));
+      metadata.append(tags,element('span','upcoming-dday',ongoing?'진행 중':upcomingDayLabel(item.date,todayKey)));
       const eventTitle = element('h4','upcoming-title',item.title);
       const when = element('p','upcoming-date');
       when.innerHTML = plannerIcon('calendar');
-      when.append(element('span','',new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(date)));
+      when.append(element('span','',scheduleRangeLabel(item,true)));
       const time = element('p','upcoming-time');
       time.innerHTML = plannerIcon('clock');
-      time.append(element('span','',item.time||'종일'));
+      time.append(element('span','',scheduleEndDate(item)!==item.date?(item.time?'시작 '+item.time:'기간 일정'):(item.time||'종일')));
       panel.append(metadata,eventTitle,when,time);
       if (item.note) panel.append(element('p','upcoming-note',item.note));
-      panel.append(button('일정 보기',()=>openDate(item.date,scheduleOwner(item.owner)),'upcoming-detail'));
+      panel.append(button('일정 보기',()=>openDate(ongoing?todayKey:item.date,scheduleOwner(item.owner)),'upcoming-detail'));
       content.replaceChildren(panel);
       position.textContent = (index+1)+' / '+items.length;
       prev.disabled = index===0;
@@ -555,11 +581,11 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
   function home(target, refreshAll) {
     const today = new Date();
     const todayKey = dateKey(today);
-    const monday = weekStart(today);
-    const sunday = dateKey(offsetDate(monday, 6));
+    const firstDay = weekStart(today);
+    const lastDay = dateKey(offsetDate(firstDay, 6));
     const items = filteredEvents();
-    const daily = items.filter(item => item.date === todayKey);
-    const weekly = items.filter(item => item.date >= dateKey(monday) && item.date <= sunday);
+    const daily = items.filter(item => scheduleOverlaps(item,todayKey));
+    const weekly = items.filter(item => scheduleOverlaps(item,dateKey(firstDay),lastDay));
     const wrapper = element('section', 'schedule-home');
     const lead = element('div', 'schedule-lead');
     lead.append(element('p', 'schedule-eyebrow', fullDate.format(today)), element('h2', '', '오늘의 일정'));
@@ -574,11 +600,12 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     head.append(element('h3', '', '이번 주'), element('span', '', weekly.length + '개 일정'));
     const strip = element('div', 'week-strip');
     weekdayNames.forEach((name, index) => {
-      const date = offsetDate(monday, index);
+      const date = offsetDate(firstDay, index);
       const key = dateKey(date);
-      const count = weekly.filter(item => item.date === key).length;
+      const count = weekly.filter(item => scheduleOverlaps(item,key)).length;
       const day = button('', () => openDate(key), 'week-day');
       day.replaceChildren(element('span', '', name), element('strong', '', date.getDate()), element('span', count ? 'week-dot' : 'week-dot is-empty'));
+      day.dataset.weekday=date.getDay();
       day.setAttribute('aria-label', fullDate.format(date) + ', 일정 ' + count + '개');
       if (key === todayKey) day.setAttribute('aria-current', 'date');
       strip.append(day);
@@ -618,11 +645,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       redraw(focusSelector);
     };
     const items = filteredEvents();
-    const byDate = new Map();
-    for (const item of items) {
-      if (!byDate.has(item.date)) byDate.set(item.date, []);
-      byDate.get(item.date).push(item);
-    }
+    // Only evaluate visible dates, so even long ranges never create hundreds of records.
+    const itemsOnDate = key => items.filter(item => scheduleOverlaps(item,key));
     const head = element('header', 'planner-heading');
     const title = element('div');
     title.append(element('h2', '', '일정 관리'));
@@ -657,19 +681,20 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     monthHeading.setAttribute('aria-live', 'polite');
     toolbar.append(monthHeading, controls);
     const grid = element('div', 'month-grid');
-    weekdayNames.forEach((name) => grid.append(element('span', 'weekday', name)));
+    weekdayNames.forEach((name,index) => {const label=element('span', 'weekday', name);label.dataset.weekday=index;grid.append(label);});
     const start = weekStart(first);
     const last = new Date(first.getFullYear(), first.getMonth() + 1, 0, 12);
     const end = offsetDate(weekStart(last), 6);
     for (let date = start; date <= end; date = offsetDate(date, 1)) {
       const key = dateKey(date);
-      const dayItems = byDate.get(key) ?? [];
+      const dayItems = itemsOnDate(key);
       const day = button('', () => {
         selected = key;
         month = key.slice(0, 7);
         redraw('#day-' + key);
       }, 'calendar-day');
       day.id = 'day-' + key;
+      day.dataset.weekday=date.getDay();
       day.replaceChildren(element('span', 'day-number', date.getDate()));
       day.setAttribute('aria-label', fullDate.format(date) + ', 일정 ' + dayItems.length + '개');
       day.setAttribute('aria-pressed', key === selected);
@@ -679,7 +704,9 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         const chip = element('span', 'day-chip', item.title);
         chip.dataset.color = item.category;
         chip.dataset.owner = scheduleOwner(item.owner);
-        chip.title = scheduleOwners[scheduleOwner(item.owner)] + ' · ' + item.title;
+        const endDate=scheduleEndDate(item);
+        if(endDate!==item.date)chip.dataset.span=key===item.date?'start':key===endDate?'end':'middle';
+        chip.title = scheduleOwners[scheduleOwner(item.owner)] + ' · ' + item.title + (endDate!==item.date?' · '+scheduleRangeLabel(item):'');
         day.append(chip);
       }
       if (dayItems.length > 2) day.append(element('span', 'extra-events', '+' + (dayItems.length - 2)));
@@ -688,7 +715,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     panel.append(toolbar, grid);
 
     const agenda = element('section', 'planner-card agenda-card');
-    const agendaDay = byDate.get(selected) ?? [];
+    const agendaDay = itemsOnDate(selected);
     agenda.append(element('h3', '', fullDate.format(localDate(selected))), element('p', 'agenda-count', '일정 ' + agendaDay.length + '개'));
     const list = element('div', 'agenda-list');
     if (!agendaDay.length) {
@@ -738,8 +765,9 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     if(draft)form.append(element('p','agenda-count','내용을 확인한 다음 저장하면 두 사람의 앱에 반영돼요.'));
     const fields = [
       ['제목', 'title', 'text', initial?.title ?? ''],
-      ['날짜', 'date', 'date', date],
-      ['시간 (선택)', 'time', 'time', initial?.time ?? ''],
+      ['시작일', 'date', 'date', date],
+      ['종료일', 'endDate', 'date', initial ? scheduleEndDate(initial) : date],
+      ['시작 시간 (선택)', 'time', 'time', initial?.time ?? ''],
       ['대상', 'owner', 'select', initial ? scheduleOwner(initial.owner) : scheduleOwner(initialOwner)],
       ['분류', 'category', 'select', initial?.category ?? initialCategory],
       ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],
@@ -762,12 +790,31 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         input.maxLength = 100;
         input.autofocus = true;
       }
-      if (key === 'date') input.required = true;
+      if (key === 'date' || key === 'endDate') input.required = true;
       input.value = value;
       field.append(input);
       grid.append(field);
     }
-    form.append(grid);
+    const startInput=grid.querySelector('[name="date"]');
+    const endInput=grid.querySelector('[name="endDate"]');
+    let previousStart=startInput.value;
+    const rangeSummary=element('p','range-summary');
+    rangeSummary.setAttribute('aria-live','polite');
+    function updateRange(){
+      endInput.min=startInput.value;
+      const valid=validScheduleDate(startInput.value)&&validScheduleDate(endInput.value)&&endInput.value>=startInput.value;
+      endInput.setCustomValidity(valid?'':'종료일은 시작일 이후여야 해요.');
+      const days=valid?Math.round((Date.parse(endInput.value+'T00:00:00Z')-Date.parse(startInput.value+'T00:00:00Z'))/86400000)+1:0;
+      rangeSummary.textContent=valid?(days===1?'하루 일정':'총 '+days+'일 · 시작일부터 종료일까지 표시'):'시작일과 종료일을 확인해 주세요.';
+    }
+    startInput.addEventListener('input',()=>{
+      if(endInput.value===previousStart||!endInput.value||endInput.value<startInput.value)endInput.value=startInput.value;
+      previousStart=startInput.value;
+      updateRange();
+    });
+    endInput.addEventListener('input',updateRange);
+    updateRange();
+    form.append(grid,rangeSummary);
     const actions = element('div', 'dialog-actions');
     if (item) actions.append(button('삭제', () => {
       if (!confirm('이 일정을 삭제할까요?')) return;
@@ -796,10 +843,14 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         form.elements.title.reportValidity();
         return;
       }
+      if(!validScheduleDate(values.date)||!validScheduleDate(values.endDate)||values.endDate<values.date){
+        updateRange();endInput.reportValidity();return;
+      }
       const state = getState();
       const saved = { ...item, ...values, owner: scheduleOwner(values.owner), note: values.note.trim(), id: item?.id ?? crypto.randomUUID() };
+      if(saved.endDate===saved.date)delete saved.endDate;
       const entries = Array.isArray(state.schedule) ? state.schedule : [];
-      if(draft&&entries.some(e=>e.date===saved.date&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&scheduleOwner(e.owner)===saved.owner&&(e.note||'')===saved.note)){
+      if(draft&&entries.some(e=>e.date===saved.date&&scheduleEndDate(e)===scheduleEndDate(saved)&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&scheduleOwner(e.owner)===saved.owner&&(e.note||'')===saved.note)){
         alert('이미 동일한 일정이 등록되어 있어요.');dialog.close();redraw();return;
       }
       state.schedule = item ? entries.map(event => event.id === item.id ? saved : event) : [...entries, saved];
@@ -829,7 +880,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
 }
 
 
-return { plannerIcon, upcomingEvents, upcomingEventsForOwner, createPlanner };
+return { plannerIcon, upcomingEvents, upcomingEventsForOwner, createPlanner, weekdayNames, weekStart, scheduleRangeLabel };
 })();
 
 // ===== 결혼 비용 / 잔금 / 하객 비교 =====

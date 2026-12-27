@@ -96,3 +96,30 @@ test('Sunday-first calendar and inclusive multi-day events across weeks, months 
  assert.match(inline,/\['종료일', 'endDate'/);
  assert.match(inline,/const itemsOnDate = key => items.filter\(item => scheduleOverlaps\(item,key\)\)/);
 });
+
+test('calendar draws a single uninterrupted interval per week and reserves consistent lanes for overlapping events',()=>{
+ const prefix=inline.split('// ===== 화면 이동 / 여행 / 투자 / 월급 / 데이터 관리 =====')[0].replace(/^import[^\n]+\n/gm,'');
+ const {plannerModule}=vm.runInNewContext(prefix+'\n({plannerModule})',{URLSearchParams});
+ const events=[
+  {title:'3일',date:'2027-01-21',endDate:'2027-01-23'},
+  {title:'하루',date:'2027-01-22'},
+  {title:'두 번째 기간',date:'2027-01-22',endDate:'2027-01-25'},
+  {title:'비중첩',date:'2027-01-20'},
+ ];
+ const week=plannerModule.calendarWeekLayout(events,new Date(2027,0,17,12));
+ const first=week.bars.find(b=>b.item.title==='3일');
+ assert.equal(first.range,true);assert.equal(first.from,4);assert.equal(first.to,6);
+ assert.equal(first.starts,true);assert.equal(first.ends,true);
+ const other=week.bars.find(b=>b.item.title==='두 번째 기간');
+ assert.equal(other.from,5);assert.equal(other.to,6);assert.equal(other.ends,false);
+ assert.notEqual(first.lane,other.lane);
+ assert.equal(week.hidden[5],1);assert.equal(week.hidden[6],0);
+ const next=plannerModule.calendarWeekLayout(events,new Date(2027,0,24,12));
+ assert.equal(next.bars.length,1);
+ assert.equal(next.bars[0].from,0);assert.equal(next.bars[0].to,1);
+ assert.equal(next.bars[0].starts,false);assert.equal(next.bars[0].ends,true);
+ const across=plannerModule.calendarWeekLayout([{date:'2026-12-30',endDate:'2027-01-02',title:'연말'}],new Date(2026,11,27,12));
+ assert.equal(across.bars[0].from,3);assert.equal(across.bars[0].to,6);
+ assert.match(inline,/bar\.style\.gridColumn=\(from\+1\)\+' \/ '\+\(to\+2\)/);
+ assert.match(html,/\.calendar-bar[^\n]*pointer-events:none/);
+});

@@ -69,3 +69,30 @@ test('upcoming owner tabs default to shared and sort each owner’s future event
  assert.match(inline,/\['shared','yeongeun','wangyeong'\]/);
  assert.match(inline,/aria-label','다가오는 일정 대상'/);
 });
+
+test('Sunday-first calendar and inclusive multi-day events across weeks, months and years',()=>{
+ const prefix=inline.split('// ===== 화면 이동 / 여행 / 투자 / 월급 / 데이터 관리 =====')[0].replace(/^import[^\n]+\n/gm,'');
+ const {plannerModule,scheduleOverlaps,scheduleEndDate,scheduleImport}=vm.runInNewContext(prefix+'\n({plannerModule,scheduleOverlaps,scheduleEndDate,scheduleImport})',{URLSearchParams});
+ assert.deepEqual(Array.from(plannerModule.weekdayNames),['일','월','화','수','목','금','토']);
+ const first=plannerModule.weekStart(new Date(2027,0,1,12));
+ assert.equal(first.getDay(),0);assert.equal(first.getMonth(),11);assert.equal(first.getDate(),27);
+ const e={date:'2026-12-30',endDate:'2027-01-02',title:'여행',owner:'shared',time:'08:00'};
+ for(const day of ['2026-12-30','2026-12-31','2027-01-01','2027-01-02'])assert.ok(scheduleOverlaps(e,day),day);
+ assert.equal(scheduleOverlaps(e,'2026-12-29'),false);
+ assert.equal(scheduleOverlaps(e,'2027-01-03'),false);
+ assert.ok(scheduleOverlaps(e,'2026-12-27','2027-01-02'));
+ assert.equal(scheduleEndDate({date:'2027-01-01'}),'2027-01-01');
+ assert.equal(scheduleEndDate({date:'2027-01-01',endDate:'2026-12-01'}),'2027-01-01');
+ assert.equal(scheduleOverlaps({date:'2027-01-01'},'2027-01-02'),false);
+ assert.equal(plannerModule.upcomingEventsForOwner([e],'shared',new Date('2027-01-02T08:00:00Z')).length,1);
+ assert.equal(plannerModule.upcomingEventsForOwner([e],'shared',new Date('2027-01-03T00:00:00Z')).length,0);
+ assert.match(plannerModule.scheduleRangeLabel(e,true),/2026.*12.*30.*2027.*1.*2/);
+ const base='#schedule-add?date=2026-12-30&title=test';
+ assert.equal(scheduleImport.parseScheduleLink(base+'&endDate=2027-01-02').endDate,'2027-01-02');
+ assert.equal(scheduleImport.parseScheduleLink(base).endDate,undefined);
+ assert.throws(()=>scheduleImport.parseScheduleLink(base+'&endDate=2026-12-29'));
+ assert.throws(()=>scheduleImport.parseScheduleLink(base+'&endDate=2027-02-30'));
+ assert.match(inline,/\['시작일', 'date'/);
+ assert.match(inline,/\['종료일', 'endDate'/);
+ assert.match(inline,/const itemsOnDate = key => items.filter\(item => scheduleOverlaps\(item,key\)\)/);
+});

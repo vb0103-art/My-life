@@ -138,9 +138,9 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .owner-badge {display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:3px 8px;border-radius:999px;background:var(--owner-bg);color:var(--owner-ink);font-size:12px;font-weight:750;white-space:nowrap}
 .event-tags,.upcoming-tags {display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
 .event-category {font-size:12px;color:var(--muted)}
-.day-chip[data-owner],.event-mark[data-owner]{background:var(--owner-dot)}
+.event-mark[data-owner]{background:var(--owner-dot)}
 .upcoming-event[data-owner]{border-left-color:var(--owner-dot);background:linear-gradient(145deg,var(--owner-bg),#fff 85%)}
-@media (min-width:650px){.day-chip[data-owner]{background:var(--owner-bg);color:var(--owner-ink)}}
+
 .app-header-actions {display:flex;gap:8px;align-items:center;min-width:0;flex-shrink:0}
 #app-settings {display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;padding:0;background:white;border:1px solid var(--planner-line);border-radius:11px;color:var(--muted)}
 #app-settings svg{width:18px;height:18px}
@@ -170,7 +170,15 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 }
 .calendar-control svg { width: 16px; height: 16px; }
 .calendar-today { width: auto; padding: 4px 8px; font-size: 13px; }
-.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.calendar-week {grid-column:1 / -1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(2,13px) 11px;column-gap:3px;row-gap:1px;isolation:isolate;min-width:0;}
+.calendar-week .calendar-day {grid-row:1 / 5;justify-content:flex-start;z-index:0;}
+.calendar-bar {align-self:center;z-index:1;min-width:0;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.calendar-bar.is-single {justify-self:center;width:12px;height:5px;border-radius:999px;font-size:0;background:var(--owner-dot,var(--category));}
+.calendar-bar.is-range {justify-self:stretch;margin-inline:1px;background:color-mix(in srgb,var(--owner-dot,var(--category)) 29%,white);color:var(--owner-ink,var(--category-ink));height:12px;line-height:12px;font-size:10px;font-weight:700;padding:0 3px;border-radius:2px;box-sizing:border-box;}
+.calendar-bar.is-range[data-start="true"] {border-top-left-radius:5px;border-bottom-left-radius:5px;}
+.calendar-bar.is-range[data-end="true"] {border-top-right-radius:5px;border-bottom-right-radius:5px;}
+.calendar-week .extra-events {grid-row:4;z-index:1;align-self:center;justify-self:center;pointer-events:none;}
 .weekday { text-align: center; padding: 5px 0; font-size: 13px; font-weight: 650; color: var(--muted); }
 .calendar-day {
   display: flex; align-items: center; flex-direction: column; gap: 2px; overflow: hidden;
@@ -184,10 +192,6 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .weekday[data-weekday="6"], .week-day[data-weekday="6"] > span:first-child, .calendar-day[data-weekday="6"]:not(.outside-month) .day-number {color:#3977b6;}
 .calendar-day[aria-current="date"] .day-number { background: var(--planner-accent); color: white; }
 .calendar-day[aria-current="date"][data-weekday] .day-number {color:white;}
-.day-chip { width: 12px; height: 4px; border-radius: 999px; font-size: 0; background: var(--category, var(--planner-accent)); }
-.day-chip[data-span] {width:100%;height:6px;border-radius:2px;}
-.day-chip[data-span="start"] {border-radius:5px 2px 2px 5px;}
-.day-chip[data-span="end"] {border-radius:2px 5px 5px 2px;}
 .event-range {font-size:12px;color:var(--muted);line-height:1.4;}
 .extra-events { font-size: 11px; line-height: 1; color: var(--muted); }
 .agenda-card { padding: 16px; }
@@ -234,10 +238,11 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
   .schedule-lead, .week-card, .planner-card { padding: 20px; }
   .schedule-lead { padding: 29px; }
   .week-heading { margin-bottom: 15px; }
-  .month-grid { gap: 5px; }
-  .calendar-day { align-items: flex-start; min-height: 76px; gap: 3px; padding: 4px; }
-  .day-chip[data-span] {height:auto;}
-  .day-chip { display: block; text-align: left; width: 100%; height: auto; padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--category-bg); color: var(--category-ink); font-size: 12px; border-radius: 4px; }
+  .month-grid {gap:5px;}
+  .calendar-week {column-gap:5px;grid-template-rows:32px repeat(2,19px) 13px;row-gap:2px;}
+  .calendar-day {align-items:flex-start;min-height:76px;gap:3px;padding:4px;}
+  .calendar-bar.is-single,.calendar-bar.is-range {justify-self:stretch;margin-inline:2px;width:auto;height:18px;line-height:18px;font-size:12px;padding:0 5px;background:var(--owner-bg,var(--category-bg));color:var(--owner-ink,var(--category-ink));}
+  .calendar-bar.is-single {border-radius:4px;}
 }
 @media (min-width: 900px) {
   .planner-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, .38fr); gap: 16px; }
@@ -379,6 +384,28 @@ function scheduleRangeLabel(item, includeYear = false) {
   const fmt = new Intl.DateTimeFormat('ko-KR', { ...(includeYear ? {year:'numeric'} : {}), month:'long', day:'numeric', weekday:'short' });
   const from = fmt.format(localDate(item.date));
   return end === item.date ? from : from+' ~ '+fmt.format(localDate(end));
+}
+
+// Lay out a whole week at a time. Each continuous interval is a single grid
+// item spanning its date columns; the lane cannot shift mid-event.
+function calendarWeekLayout(items, first, laneCount = 2) {
+  const days=Array.from({length:7},(_,i)=>dateKey(offsetDate(first,i)));
+  const segments=items.filter(item=>scheduleOverlaps(item,days[0],days[6])).map(item=>{
+    const endDate=scheduleEndDate(item);
+    const from=item.date<=days[0]?0:days.indexOf(item.date);
+    const to=endDate>=days[6]?6:days.indexOf(endDate);
+    return {item,from,to,range:endDate!==item.date,starts:item.date>=days[0],ends:endDate<=days[6]};
+  }).sort((a,b)=>Number(b.range)-Number(a.range)||a.from-b.from||b.to-a.to);
+  const lanes=Array.from({length:laneCount},()=>Array(7).fill(false));
+  const hidden=Array(7).fill(0),bars=[];
+  for(const segment of segments){
+    const {from,to}=segment;
+    const lane=lanes.findIndex(occupied=>!occupied.slice(from,to+1).some(Boolean));
+    if(lane<0){for(let i=from;i<=to;i++)hidden[i]++;continue;}
+    for(let i=from;i<=to;i++)lanes[lane][i]=true;
+    bars.push({...segment,lane});
+  }
+  return {days,bars,hidden};
 }
 
 function element(tag, className, content) {
@@ -685,32 +712,47 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     const start = weekStart(first);
     const last = new Date(first.getFullYear(), first.getMonth() + 1, 0, 12);
     const end = offsetDate(weekStart(last), 6);
-    for (let date = start; date <= end; date = offsetDate(date, 1)) {
-      const key = dateKey(date);
-      const dayItems = itemsOnDate(key);
-      const day = button('', () => {
-        selected = key;
-        month = key.slice(0, 7);
-        redraw('#day-' + key);
-      }, 'calendar-day');
-      day.id = 'day-' + key;
-      day.dataset.weekday=date.getDay();
-      day.replaceChildren(element('span', 'day-number', date.getDate()));
-      day.setAttribute('aria-label', fullDate.format(date) + ', 일정 ' + dayItems.length + '개');
-      day.setAttribute('aria-pressed', key === selected);
-      if (key === today) day.setAttribute('aria-current', 'date');
-      if (!key.startsWith(month)) day.classList.add('outside-month');
-      for (const item of dayItems.slice(0, 2)) {
-        const chip = element('span', 'day-chip', item.title);
-        chip.dataset.color = item.category;
-        chip.dataset.owner = scheduleOwner(item.owner);
-        const endDate=scheduleEndDate(item);
-        if(endDate!==item.date)chip.dataset.span=key===item.date?'start':key===endDate?'end':'middle';
-        chip.title = scheduleOwners[scheduleOwner(item.owner)] + ' · ' + item.title + (endDate!==item.date?' · '+scheduleRangeLabel(item):'');
-        day.append(chip);
+    for(let weekStartDate=start;weekStartDate<=end;weekStartDate=offsetDate(weekStartDate,7)){
+      const week=element('div','calendar-week');
+      const {days,bars,hidden}=calendarWeekLayout(items,weekStartDate);
+      days.forEach((key,index)=>{
+        const date=localDate(key);
+        const dayItems=itemsOnDate(key);
+        const day=button('',()=>{
+          selected=key;
+          month=key.slice(0,7);
+          redraw('#day-'+key);
+        },'calendar-day');
+        day.id='day-'+key;
+        day.dataset.weekday=date.getDay();
+        day.style.gridColumn=String(index+1);
+        day.replaceChildren(element('span','day-number',date.getDate()));
+        day.setAttribute('aria-label',fullDate.format(date)+', 일정 '+dayItems.length+'개');
+        day.setAttribute('aria-pressed',key===selected);
+        if(key===today)day.setAttribute('aria-current','date');
+        if(!key.startsWith(month))day.classList.add('outside-month');
+        if(dayItems.length)day.title=dayItems.map(item=>scheduleOwners[scheduleOwner(item.owner)]+' · '+item.title).join('\n');
+        week.append(day);
+      });
+      for(const {item,from,to,lane,range,starts,ends} of bars){
+        const bar=element('span','calendar-bar '+(range?'is-range':'is-single'),item.title);
+        bar.dataset.owner=scheduleOwner(item.owner);
+        bar.dataset.color=item.category;
+        bar.dataset.start=starts;
+        bar.dataset.end=ends;
+        bar.style.gridColumn=(from+1)+' / '+(to+2);
+        bar.style.gridRow=String(lane+2);
+        bar.setAttribute('aria-hidden','true');
+        week.append(bar);
       }
-      if (dayItems.length > 2) day.append(element('span', 'extra-events', '+' + (dayItems.length - 2)));
-      grid.append(day);
+      hidden.forEach((count,index)=>{
+        if(!count)return;
+        const extra=element('span','extra-events','+'+count);
+        extra.style.gridColumn=String(index+1);
+        extra.setAttribute('aria-hidden','true');
+        week.append(extra);
+      });
+      grid.append(week);
     }
     panel.append(toolbar, grid);
 
@@ -880,7 +922,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
 }
 
 
-return { plannerIcon, upcomingEvents, upcomingEventsForOwner, createPlanner, weekdayNames, weekStart, scheduleRangeLabel };
+return { plannerIcon, upcomingEvents, upcomingEventsForOwner, createPlanner, weekdayNames, weekStart, scheduleRangeLabel, calendarWeekLayout };
 })();
 
 // ===== 결혼 비용 / 잔금 / 하객 비교 =====

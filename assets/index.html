@@ -243,6 +243,17 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .dialog-field input[type="date"], .dialog-field input[type="time"] { width:100%; min-width:0; max-width:100%; box-sizing:border-box; height:42px; }
 .range-summary {font-size:13px;color:var(--muted);margin:5px 0 14px;line-height:1.4;}
 @media(max-width:350px){.field-date,.field-endDate{grid-column:1 / -1;}}
+/* Pin the requested schedule form layout so later generic field rules cannot reorder it. */
+.schedule-dialog .dialog-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.schedule-dialog .field-date, .schedule-dialog .field-time { grid-column: 1; }
+.schedule-dialog .field-endDate, .schedule-dialog .field-location { grid-column: 2; }
+.schedule-dialog .field-title, .schedule-dialog .field-owner,
+.schedule-dialog .field-category, .schedule-dialog .field-note { grid-column: 1 / -1; }
+.schedule-dialog .dialog-field { min-width: 0; }
+.schedule-dialog .dialog-field input,
+.schedule-dialog .dialog-field select,
+.schedule-dialog .dialog-field textarea { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: 42px; }
+.schedule-dialog .dialog-field textarea { height: auto; min-height: 76px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .dialog-actions > button { margin: 0; }
 .dialog-actions .schedule-delete { margin-right: auto; }

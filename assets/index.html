@@ -61,10 +61,14 @@ html{color-scheme:light;background:#fff}body{background:#fff;color:#17243a}main{
 
 /* Pin the requested schedule form layout so later generic field rules cannot reorder it. */
 .schedule-dialog .dialog-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-.schedule-dialog .field-date, .schedule-dialog .field-endDate { grid-column: 1; }
-.schedule-dialog .field-time, .schedule-dialog .field-location { grid-column: 2; }
-.schedule-dialog .field-title, .schedule-dialog .field-owner,
-.schedule-dialog .field-category, .schedule-dialog .field-note { grid-column: 1 / -1; }
+.schedule-dialog .field-date { grid-column: 1; grid-row: 2; }
+.schedule-dialog .field-endDate { grid-column: 2; grid-row: 2; }
+.schedule-dialog .field-time { grid-column: 1; grid-row: 3; }
+.schedule-dialog .field-location { grid-column: 2; grid-row: 3; }
+.schedule-dialog .field-title { grid-column: 1 / -1; grid-row: 1; }
+.schedule-dialog .field-owner { grid-column: 1 / -1; grid-row: 4; }
+.schedule-dialog .field-category { grid-column: 1 / -1; grid-row: 5; }
+.schedule-dialog .field-note { grid-column: 1 / -1; grid-row: 6; }
 .schedule-dialog .dialog-field { min-width: 0; }
 .schedule-dialog .dialog-field input,
 .schedule-dialog .dialog-field select,
@@ -329,22 +333,22 @@ dialog.schedule-dialog form > .dialog-fields {
   row-gap: 8px !important;
   align-items: start !important;
 }
-dialog.schedule-dialog form > .dialog-fields > .field-date,
+dialog.schedule-dialog form > .dialog-fields > .field-date {
+  grid-column: 1 !important; grid-row: 2 !important; min-width: 0 !important;
+}
 dialog.schedule-dialog form > .dialog-fields > .field-endDate {
-  grid-column: 1 !important;
-  min-width: 0 !important;
+  grid-column: 2 !important; grid-row: 2 !important; min-width: 0 !important;
 }
-dialog.schedule-dialog form > .dialog-fields > .field-time,
+dialog.schedule-dialog form > .dialog-fields > .field-time {
+  grid-column: 1 !important; grid-row: 3 !important; min-width: 0 !important;
+}
 dialog.schedule-dialog form > .dialog-fields > .field-location {
-  grid-column: 2 !important;
-  min-width: 0 !important;
+  grid-column: 2 !important; grid-row: 3 !important; min-width: 0 !important;
 }
-dialog.schedule-dialog form > .dialog-fields > .field-title,
-dialog.schedule-dialog form > .dialog-fields > .field-owner,
-dialog.schedule-dialog form > .dialog-fields > .field-category,
-dialog.schedule-dialog form > .dialog-fields > .field-note {
-  grid-column: 1 / -1 !important;
-}
+dialog.schedule-dialog form > .dialog-fields > .field-title { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+dialog.schedule-dialog form > .dialog-fields > .field-owner { grid-column: 1 / -1 !important; grid-row: 4 !important; }
+dialog.schedule-dialog form > .dialog-fields > .field-category { grid-column: 1 / -1 !important; grid-row: 5 !important; }
+dialog.schedule-dialog form > .dialog-fields > .field-note { grid-column: 1 / -1 !important; grid-row: 6 !important; }
 dialog.schedule-dialog form > .dialog-fields > .dialog-field {
   display: flex !important;
   flex-direction: column !important;
@@ -936,8 +940,13 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     grid.style.setProperty('box-sizing', 'border-box', 'important');
     for (const [label, key, type, value] of fields) {
       const field = element('label', 'dialog-field field-' + key, label);
-      const column = key === 'date' || key === 'endDate' ? '1' : key === 'time' || key === 'location' ? '2' : '1 / -1';
-      field.style.setProperty('grid-column', column, 'important');
+      const placement = {
+        title: ['1 / -1', '1'], date: ['1', '2'], endDate: ['2', '2'],
+        time: ['1', '3'], location: ['2', '3'],
+        owner: ['1 / -1', '4'], category: ['1 / -1', '5'], note: ['1 / -1', '6']
+      }[key];
+      field.style.setProperty('grid-column', placement[0], 'important');
+      field.style.setProperty('grid-row', placement[1], 'important');
       field.style.setProperty('min-width', '0', 'important');
       field.style.setProperty('width', '100%', 'important');
       const input = document.createElement(type === 'select' || type === 'textarea' ? type : 'input');

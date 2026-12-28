@@ -346,24 +346,41 @@ dialog.schedule-dialog form > .dialog-fields > .field-note {
   grid-column: 1 / -1 !important;
 }
 dialog.schedule-dialog form > .dialog-fields > .dialog-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
   min-width: 0 !important;
   width: 100% !important;
+  min-height: 65px !important;
+  box-sizing: border-box !important;
+  gap: 5px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
 }
 dialog.schedule-dialog form > .dialog-fields > .dialog-field > input,
 dialog.schedule-dialog form > .dialog-fields > .dialog-field > select,
 dialog.schedule-dialog form > .dialog-fields > .dialog-field > textarea {
   display: block !important;
+  flex: 0 0 42px !important;
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
   min-height: 42px !important;
   height: 42px !important;
+  margin: 0 !important;
   padding: 6px 5px !important;
   font-size: 14px !important;
   line-height: 1.2 !important;
   box-sizing: border-box !important;
 }
+dialog.schedule-dialog form > .dialog-fields > .dialog-field > input[type="date"],
+dialog.schedule-dialog form > .dialog-fields > .dialog-field > input[type="time"] {
+  min-inline-size: 0 !important;
+  padding-inline: 4px !important;
+  font-size: 13px !important;
+}
 dialog.schedule-dialog form > .dialog-fields > .dialog-field > textarea {
+  flex: 0 0 auto !important;
   height: auto !important;
   min-height: 76px !important;
 }

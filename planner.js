@@ -193,9 +193,37 @@ export function createPlanner({ getState, save, trips, navigate, openTrip }) {
       button('다음 달', () => shiftMonth(1, '#month-next'), 'calendar-control', 'next', true),
     );
     ['month-prev', 'month-today', 'month-next'].forEach((id, index) => { controls.children[index].id = id; });
-    const monthHeading = element('h3', '', monthTitle.format(first));
-    monthHeading.setAttribute('aria-live', 'polite');
-    toolbar.append(monthHeading, controls);
+    const dateSelectors = element('div', 'calendar-date-selectors');
+    const yearSelect = element('select', 'calendar-select calendar-year');
+    yearSelect.setAttribute('aria-label', '연도 선택');
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear - 20; year <= currentYear + 20; year++) {
+      yearSelect.add(new Option(year + '년', String(year)));
+    }
+    yearSelect.value = String(first.getFullYear());
+
+    const monthSelect = element('select', 'calendar-select calendar-month');
+    monthSelect.setAttribute('aria-label', '월 선택');
+    for (let value = 0; value < 12; value++) {
+      monthSelect.add(new Option((value + 1) + '월', String(value)));
+    }
+    monthSelect.value = String(first.getMonth());
+
+    const changeCalendarDate = () => {
+      const year = Number(yearSelect.value);
+      const monthIndex = Number(monthSelect.value);
+      const selectedDay = localDate(selected).getDate();
+      const lastDay = new Date(year, monthIndex + 1, 0, 12).getDate();
+      month = dateKey(new Date(year, monthIndex, 1, 12)).slice(0, 7);
+      selected = dateKey(new Date(year, monthIndex, Math.min(selectedDay, lastDay), 12));
+      redraw(yearSelect === document.activeElement ? '#calendar-year' : '#calendar-month');
+    };
+    yearSelect.id = 'calendar-year';
+    monthSelect.id = 'calendar-month';
+    yearSelect.addEventListener('change', changeCalendarDate);
+    monthSelect.addEventListener('change', changeCalendarDate);
+    dateSelectors.append(yearSelect, monthSelect);
+    toolbar.append(dateSelectors, controls);
     const grid = element('div', 'month-grid');
     weekdayNames.forEach((name) => grid.append(element('span', 'weekday', name)));
     const start = weekStart(first);

@@ -14,7 +14,10 @@ test('salary and profit drive automatic scenario, threshold, annual pay, and tax
  const {bonusCalc,bonusSalary,bonusProgressive}=make();const p={baseSalary:6000,years:{2026:{profit:370}}};const r=bonusCalc(p,2026);eq(r.salary,6000);eq(r.nextSalary,6300);eq(r.opi,3000);eq(r.special,51000);eq(r.tai,630);eq(r.deductionTax,25245);eq(r.stock,r.special-r.deductionTax-r.specialIns);eq(r.refund,r.deductionTax+r.withheldOther-r.final.total);p.years[2026].profit=199;eq(bonusCalc(p,2026).special,0);p.years[2026].profit=200;assert.ok(bonusCalc(p,2026).special>0);p.years[2027]={salary:6500};eq(bonusSalary(p,2028),6825);eq(bonusCalc(p,2026).nextSalary,6500);eq(bonusProgressive(1400),84);eq(bonusProgressive(5000),624);eq(bonusProgressive(8800),1536);eq(bonusProgressive(50000),17406);
 });
 test('cashflow chart never counts previously unlocked shares as newly liquid; assets retain all shares',()=>{
- const {bonusCalc,bonusTimeline}=make();const p={baseSalary:6000,years:{}};const rows=bonusTimeline(p);assert.equal(rows.length,5);const a=bonusCalc(p,2026),b=bonusCalc(p,2027),c=bonusCalc(p,2028);eq(rows[0].fresh,a.stock/3);eq(rows[1].fresh,(a.stock+b.stock)/3);eq(rows[2].fresh,(a.stock+b.stock+c.stock)/3);eq(rows[3].fresh,(b.stock+c.stock)/3);eq(rows[4].fresh,c.stock/3);eq(rows[4].locked,0);eq(rows[4].unlocked,a.stock+b.stock+c.stock);eq(rows[1].refund,a.refund);eq(rows[1].liquid,rows[1].cash+rows[1].fresh+rows[1].refund+rows[1].psu.net);eq(rows[3].cash,0);
+ const {bonusCalc,bonusTimeline}=make();const p={baseSalary:6000,years:{}};const rows=bonusTimeline(p);assert.equal(rows.length,7);
+ const grants=[2026,2027,2028,2029,2030].map(y=>bonusCalc(p,y));
+ for(let i=0;i<rows.length;i++){const t=rows[i];eq(t.fresh,grants.filter(g=>t.pay-g.y>=1&&t.pay-g.y<=3).reduce((sum,g)=>sum+g.stock/3,0));eq(t.liquid,t.cash+t.fresh+t.refund+t.psu.net)}
+ eq(rows[6].locked,0);eq(rows[6].unlocked,grants.reduce((sum,g)=>sum+g.stock,0));eq(rows[1].refund,grants[0].refund);eq(rows[5].refund,grants[4].refund);assert.ok(rows[3].cash>0&&rows[4].cash>0);eq(rows[5].cash,0);eq(rows[6].cash,0);
 });
 test('calculator shows a labeled fictional demo until salary entered and stores only on device',()=>{
  const {bonusPlan,bonusIsDemo,bonusSalary}=make();const p=bonusPlan();assert.equal(p.baseSalary,'');assert.ok(bonusIsDemo(p,2026));eq(bonusSalary(p,2026),6000);assert.equal(p.growth,5);const saved={baseSalary:6100,years:{2026:{grade:'다',specialRate:600}}};assert.equal(make(JSON.stringify(saved)).bonusPlan().baseSalary,6100);assert.ok(!bonusIsDemo(saved,2026));
@@ -33,5 +36,14 @@ test('PSU pays 2028–2030 only, uses incremental combined tax, and never counts
  eq(rows.reduce((a,t)=>a+t.psu.shares,0),400);eq(rows.reduce((a,t)=>a+t.psu.gross,0),bonusPsu(p).gross);
  const g=bonusCalc(p,2027),t=rows[1].psu;eq(t.tax,bonusTax(g.gross+t.gross,g.annualIns+t.insurance,0,0,0).total-g.final.total);
  for(let i=0;i<rows.length;i++){const r=rows[i];eq(r.liquid-baseline[i].liquid,r.psu.net);eq(r.psuHeld,rows.slice(0,i+1).reduce((sum,x)=>sum+x.psu.net,0));eq(r.psu.gross-r.psu.tax-r.psu.insurance,r.psu.net);eq(r.refund,baseline[i].refund)}
- assert.ok(rows[1].psu.net<rows[1].psu.gross);assert.ok(rows[3].psu.tax<rows[1].psu.tax);
+ assert.ok(rows[1].psu.net<rows[1].psu.gross);const late=bonusCalc(p,2029),latePsu=rows[3].psu;eq(latePsu.tax,bonusTax(late.gross+latePsu.gross,late.annualIns+latePsu.insurance,0,0,0).total-late.final.total);
+});
+
+test('2030 and 2031 payout assumptions use 300 trillion prior-year profit with the later 100 trillion threshold',()=>{
+ const {bonusProfit,bonusMean,bonusCalc,bonusTimeline}=make();const p={baseSalary:6000,years:{}};
+ eq(bonusProfit(p,2029),300);eq(bonusProfit(p,2030),300);eq(bonusMean(2029),0);eq(bonusMean(2030),0);
+ const rows=bonusTimeline(p);eq(rows[3].grant.y,2029);eq(rows[4].grant.y,2030);
+ assert.ok(rows[3].grant.special>0&&rows[4].grant.special>0);
+ p.years[2029]={profit:99};eq(bonusCalc(p,2029).special,0);p.years[2029].profit=100;assert.ok(bonusCalc(p,2029).special>0);p.years[2029].profit='';eq(bonusProfit(p,2029),300);
+ assert.match(code,/BONUS_REPORT_YEARS\.map/);
 });

@@ -166,3 +166,34 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 @media (min-width: 650px) {
   .upcoming-card { padding: 20px; }
 }
+
+
+/* Direct year/month navigation for the large schedule calendar */
+.calendar-date-selectors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.calendar-select {
+  width: auto;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 27px 6px 9px;
+  border: 1px solid var(--planner-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+}
+.calendar-year { min-width: 91px; }
+.calendar-month { min-width: 72px; }
+@media (max-width: 380px) {
+  .calendar-toolbar { gap: 5px; }
+  .calendar-date-selectors { gap: 4px; }
+  .calendar-select { padding-left: 6px; padding-right: 21px; font-size: 13px; }
+  .calendar-year { min-width: 82px; }
+  .calendar-month { min-width: 64px; }
+}

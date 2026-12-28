@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const html=readFileSync(new URL('../assets/index.html',import.meta.url),'utf8');
 const code=html.split('// BONUS CALCULATOR')[1].split('</script>')[0];
 const pure=code.substring(code.indexOf('const BONUS_YEARS='),code.indexOf('function renderBonus(el)'));
-const make=(saved=null)=>vm.runInNewContext(`let bonusDraft=null;const BONUS_STORAGE_KEY='mylife-local-bonus-v1';${pure}\n({bonusCalc,bonusSalary,bonusTax,bonusProgressive,bonusPlan,bonusMean,bonusProfit,bonusTimeline,bonusIsDemo,bonusPsu,bonusPsuAnnual,bonusPsuMultiplier})`,{localStorage:{getItem:()=>saved}});
+const make=(saved=null)=>vm.runInNewContext(`let bonusDraft=null;const BONUS_STORAGE_KEY='mylife-local-bonus-v1';${pure}\n({bonusCalc,bonusSalary,bonusTax,bonusProgressive,bonusPlan,bonusMean,bonusProfit,bonusTimeline,bonusAnnualSummary,bonusIsDemo,bonusPsu,bonusPsuAnnual,bonusPsuMultiplier})`,{localStorage:{getItem:()=>saved}});
 const eq=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} ≠ ${b}`);
 test('verified broker sample means use the same DS segment and available annual estimates',()=>{
  const {bonusMean,bonusProfit}=make();eq(bonusMean(2026),376.4);eq(bonusMean(2027),556.2);eq(bonusMean(2028),487.8);eq(bonusProfit({years:{2026:{profit:0}}},2026),0);eq(bonusProfit({years:{2026:{profit:''}}},2026),376.4)
@@ -46,4 +46,19 @@ test('2030 and 2031 payout assumptions use 300 trillion prior-year profit with t
  assert.ok(rows[3].grant.special>0&&rows[4].grant.special>0);
  p.years[2029]={profit:99};eq(bonusCalc(p,2029).special,0);p.years[2029].profit=100;assert.ok(bonusCalc(p,2029).special>0);p.years[2029].profit='';eq(bonusProfit(p,2029),300);
  assert.match(code,/BONUS_REPORT_YEARS\.map/);
+});
+
+test('final annual table sums net available funds only once and keeps restricted stock separate',()=>{
+ const {bonusTimeline,bonusAnnualSummary}=make();const p={baseSalary:6000,years:{},psuPrice:180000};
+ const timeline=bonusTimeline(p),summary=bonusAnnualSummary(timeline);
+ assert.equal(summary.length,7);eq(summary[0].year,2027);eq(summary[6].year,2033);
+ let available=0,receivedStock=0,receivedCash=0;
+ for(let i=0;i<summary.length;i++){
+  const t=timeline[i],s=summary[i];
+  available+=t.cash+t.fresh+t.refund+t.psu.net;receivedStock+=t.grant?.stock||0;receivedCash+=t.cash+t.refund+t.psu.net;
+  eq(s.annualLiquid,t.liquid);eq(s.cumulativeLiquid,available);eq(s.locked,t.locked);eq(s.total,available+t.locked);eq(s.total,receivedStock+receivedCash);
+ }
+ eq(summary[6].locked,0);eq(summary[6].total,summary[6].cumulativeLiquid);
+ const negative=bonusAnnualSummary([{pay:2027,liquid:100,locked:50},{pay:2028,liquid:-20,locked:30}]);eq(negative[1].cumulativeLiquid,80);eq(negative[1].total,110);
+ assert.match(code,/id="bonusFinalTable"/);assert.match(code,/누적 총액/);
 });

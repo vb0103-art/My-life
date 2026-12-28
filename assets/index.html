@@ -626,11 +626,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
   function home(target, refreshAll) {
     const today = new Date();
     const todayKey = dateKey(today);
-    const firstDay = weekStart(today);
-    const lastDay = dateKey(offsetDate(firstDay, 6));
     const items = filteredEvents();
     const daily = items.filter(item => scheduleOverlaps(item,todayKey));
-    const weekly = items.filter(item => scheduleOverlaps(item,dateKey(firstDay),lastDay));
     const wrapper = element('section', 'schedule-home');
     const lead = element('div', 'schedule-lead');
     lead.append(element('p', 'schedule-eyebrow', fullDate.format(today)), element('h2', '', '오늘의 일정'));
@@ -640,31 +637,15 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     actions.append(button('일정 추가', () => editEvent(null, todayKey, refresh), 'schedule-primary', 'plus'));
     actions.append(button('달력 보기', () => openDate(todayKey), 'schedule-secondary', 'calendar'));
     lead.append(actions);
-    const week = element('section', 'week-card');
-    const head = element('div', 'week-heading');
-    head.append(element('h3', '', '이번 주'), element('span', '', weekly.length + '개 일정'));
-    const strip = element('div', 'week-strip');
-    weekdayNames.forEach((name, index) => {
-      const date = offsetDate(firstDay, index);
-      const key = dateKey(date);
-      const count = weekly.filter(item => scheduleOverlaps(item,key)).length;
-      const day = button('', () => openDate(key), 'week-day');
-      day.replaceChildren(element('span', '', name), element('strong', '', date.getDate()), element('span', count ? 'week-dot' : 'week-dot is-empty'));
-      day.dataset.weekday=date.getDay();
-      day.setAttribute('aria-label', fullDate.format(date) + ', 일정 ' + count + '개');
-      if (key === todayKey) day.setAttribute('aria-current', 'date');
-      strip.append(day);
-    });
-    week.append(head, strip);
     if (daily.length) {
       const list = element('div', 'home-agenda');
       daily.slice(0, 3).forEach(item => list.append(eventRow(item, refresh)));
       if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
-      week.append(list);
+      lead.append(list);
     }
     // Upcoming has an independent person selector; the calendar/weekly owner filter stays as selected.
     const upcoming = events().filter(item => category === 'all' || item.category === category);
-    wrapper.append(lead, upcomingCard(upcoming, today), week);
+    wrapper.append(lead, upcomingCard(upcoming, today));
     target.prepend(wrapper);
   }
 

@@ -535,7 +535,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     const tags=element('span','event-tags');tags.append(ownerBadge(item),element('span','event-category',categories[item.category]||'일정'));content.append(tags);
     const multiDay=scheduleEndDate(item)!==item.date;
     if(multiDay)content.append(element('span','event-range',scheduleRangeLabel(item)));
-    if (item.location) content.append(element('span', 'event-note', '위치 · ' + item.location));
+    if (item.location) content.append(element('span', 'event-note', '위치: ' + item.location));
     if (item.note) content.append(element('span', 'event-note', item.note));
     row.append(content, element('span', 'event-meta', multiDay?(item.time?'시작 '+item.time:'기간 일정'):(item.time || '종일')));
     return row;
@@ -613,7 +613,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       time.innerHTML = plannerIcon('clock');
       time.append(element('span','',scheduleEndDate(item)!==item.date?(item.time?'시작 '+item.time:'기간 일정'):(item.time||'종일')));
       panel.append(metadata,eventTitle,when,time);
-      if (item.location) panel.append(element('p','upcoming-note','위치 · '+item.location));
+      if (item.location) panel.append(element('p','upcoming-note','위치: '+item.location));
       if (item.note) panel.append(element('p','upcoming-note',item.note));
       panel.append(button('일정 보기',()=>openDate(ongoing?todayKey:item.date,scheduleOwner(item.owner)),'upcoming-detail'));
       content.replaceChildren(panel);

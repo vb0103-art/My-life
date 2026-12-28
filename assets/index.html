@@ -861,7 +861,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         input.autofocus = true;
       }
       if (key === 'date' || key === 'endDate') input.required = true;
-      if (key === 'location') { input.maxLength = 250; input.placeholder = '예: 서울역, ○○웨딩홀'; }
+      if (key === 'location') { input.maxLength = 250; input.placeholder = ''; }
       input.value = value;
       field.append(input);
       grid.append(field);

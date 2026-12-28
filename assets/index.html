@@ -643,7 +643,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       if (daily.length > 3) list.append(button('오늘 일정 모두 보기', () => openDate(todayKey), 'schedule-secondary'));
       lead.append(list);
     }
-    // Upcoming has an independent person selector; the calendar/weekly owner filter stays as selected.
+    // Upcoming has an independent person selector; the calendar owner filter stays as selected.
     const upcoming = events().filter(item => category === 'all' || item.category === category);
     wrapper.append(lead, upcomingCard(upcoming, today));
     target.prepend(wrapper);

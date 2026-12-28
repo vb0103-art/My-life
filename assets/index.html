@@ -900,8 +900,18 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],
     ];
     const grid = element('div', 'dialog-fields');
+    // Apply the schedule form layout at the point where its DOM is created.
+    // Inline important styles avoid later mobile stylesheet rules reflowing the fields.
+    grid.style.setProperty('display', 'grid', 'important');
+    grid.style.setProperty('grid-template-columns', 'minmax(0, 1fr) minmax(0, 1fr)', 'important');
+    grid.style.setProperty('column-gap', '10px', 'important');
+    grid.style.setProperty('row-gap', '8px', 'important');
     for (const [label, key, type, value] of fields) {
       const field = element('label', 'dialog-field field-' + key, label);
+      const column = key === 'date' || key === 'time' ? '1' : key === 'endDate' || key === 'location' ? '2' : '1 / -1';
+      field.style.setProperty('grid-column', column, 'important');
+      field.style.setProperty('min-width', '0', 'important');
+      field.style.setProperty('width', '100%', 'important');
       const input = document.createElement(type === 'select' || type === 'textarea' ? type : 'input');
       input.name = key;
       if (type === 'select') {
@@ -920,6 +930,13 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       if (key === 'date' || key === 'endDate') input.required = true;
       if (key === 'location') { input.maxLength = 250; input.placeholder = ''; }
       input.value = value;
+      input.style.setProperty('display', 'block', 'important');
+      input.style.setProperty('width', '100%', 'important');
+      input.style.setProperty('min-width', '0', 'important');
+      input.style.setProperty('max-width', '100%', 'important');
+      input.style.setProperty('box-sizing', 'border-box', 'important');
+      input.style.setProperty('height', type === 'textarea' ? 'auto' : '42px', 'important');
+      if (type === 'textarea') input.style.setProperty('min-height', '76px', 'important');
       field.append(input);
       grid.append(field);
     }

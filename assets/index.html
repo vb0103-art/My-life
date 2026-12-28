@@ -238,7 +238,7 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .dialog-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
 .dialog-field { min-width: 0; font-size: 14px; font-weight: 700; }
 .dialog-field select, .dialog-field input, .dialog-field textarea { font-size: 16px; padding: 8px; font-weight: 500; min-width: 0; }
-.field-title, .field-note, .field-category, .field-owner { grid-column: 1 / -1; }
+.field-title, .field-location, .field-note, .field-category, .field-owner { grid-column: 1 / -1; }
 .dialog-field input[type="date"]{width:100%;box-sizing:border-box;min-width:0;}
 .range-summary {font-size:13px;color:var(--muted);margin:5px 0 14px;line-height:1.4;}
 @media(max-width:350px){.field-date,.field-endDate{grid-column:1 / -1;}}
@@ -332,14 +332,15 @@ function parseScheduleLink(hash){
  const suppliedCategory=(p.get('category')||'personal').trim();
  const category=categoryIds.includes(suppliedCategory)?suppliedCategory:categoryIds.find(k=>categoryLabels[k]===suppliedCategory);
  const note=(p.get('note')||'').trim();
+ const location=(p.get('location')||'').trim();
  const ownerValue=(p.get('owner')||'shared').trim();
  const owner=Object.hasOwn(scheduleOwners,ownerValue)?ownerValue:Object.keys(scheduleOwners).find(k=>scheduleOwners[k]===ownerValue);
  const endDate=(p.get('endDate')||date).trim();
- if(!validScheduleDate(date)||!validScheduleDate(endDate)||endDate<date||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||!owner||note.length>1000)throw Error('날짜, 제목, 시간 또는 분류가 올바르지 않습니다.');
- return {date,...(endDate!==date?{endDate}:{}),title,time,category,note,owner};
+ if(!validScheduleDate(date)||!validScheduleDate(endDate)||endDate<date||!title||title.length>100||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!category||!owner||note.length>1000||location.length>250)throw Error('날짜, 제목, 시간, 위치 또는 분류가 올바르지 않습니다.');
+ return {date,...(endDate!==date?{endDate}:{}),title,time,category,note,location,owner};
 }
 function schedulePrompt(origin){
- return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 시작일(date, 한국 시간, YYYY-MM-DD), 종료일(endDate, 하루 일정이면 시작일과 동일), 제목, 시작일 시간(HH:mm, 없으면 빈 값), 대상(yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal, work, wedding, travel 중 하나), 메모를 정리해. 대상을 모르면 질문해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title과 note는 URL 인코딩하고 다른 값도 필요하면 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&endDate=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&owner=shared&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
+ return `너는 우리 인생관리 앱의 일정 등록 도우미야. 앞으로 내가 일정을 말하면 시작일(date, 한국 시간, YYYY-MM-DD), 종료일(endDate, 하루 일정이면 시작일과 동일), 제목, 시작일 시간(HH:mm, 없으면 빈 값), 대상(yeongeun=영은, wangyeong=왕영, shared=공통), 분류(personal, work, wedding, travel 중 하나), 위치(선택), 메모를 정리해. 대상을 모르면 질문해. 날짜가 불명확하면 질문해. 아래 형식의 실제 클릭 가능한 마크다운 링크를 만들어 줘. title, location, note는 URL 인코딩해. 사이트를 직접 수정하거나 저장했다고 말하지 말고, 링크를 누르면 앱에서 확인하고 저장할 수 있다고 안내해.\n[일정 등록하기](${origin}/#schedule-add?date=YYYY-MM-DD&endDate=YYYY-MM-DD&title=URLENCODED_TITLE&time=HH:mm&category=wedding&owner=shared&location=URLENCODED_LOCATION&note=URLENCODED_NOTE)\n예시 요청: 2027년 2월 13일 오후 2시 웨딩 촬영 일정 추가해 줘.`;
 }
 
 const githubRepo='vb0103-art/My-life';
@@ -534,6 +535,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     const tags=element('span','event-tags');tags.append(ownerBadge(item),element('span','event-category',categories[item.category]||'일정'));content.append(tags);
     const multiDay=scheduleEndDate(item)!==item.date;
     if(multiDay)content.append(element('span','event-range',scheduleRangeLabel(item)));
+    if (item.location) content.append(element('span', 'event-note', '위치 · ' + item.location));
     if (item.note) content.append(element('span', 'event-note', item.note));
     row.append(content, element('span', 'event-meta', multiDay?(item.time?'시작 '+item.time:'기간 일정'):(item.time || '종일')));
     return row;
@@ -611,6 +613,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       time.innerHTML = plannerIcon('clock');
       time.append(element('span','',scheduleEndDate(item)!==item.date?(item.time?'시작 '+item.time:'기간 일정'):(item.time||'종일')));
       panel.append(metadata,eventTitle,when,time);
+      if (item.location) panel.append(element('p','upcoming-note','위치 · '+item.location));
       if (item.note) panel.append(element('p','upcoming-note',item.note));
       panel.append(button('일정 보기',()=>openDate(ongoing?todayKey:item.date,scheduleOwner(item.owner)),'upcoming-detail'));
       content.replaceChildren(panel);
@@ -834,6 +837,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       ['시작일', 'date', 'date', date],
       ['종료일', 'endDate', 'date', initial ? scheduleEndDate(initial) : date],
       ['시작 시간 (선택)', 'time', 'time', initial?.time ?? ''],
+      ['위치 (선택)', 'location', 'text', initial?.location ?? ''],
       ['대상', 'owner', 'select', initial ? scheduleOwner(initial.owner) : scheduleOwner(initialOwner)],
       ['분류', 'category', 'select', initial?.category ?? initialCategory],
       ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],
@@ -857,6 +861,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         input.autofocus = true;
       }
       if (key === 'date' || key === 'endDate') input.required = true;
+      if (key === 'location') { input.maxLength = 250; input.placeholder = '예: 서울역, ○○웨딩홀'; }
       input.value = value;
       field.append(input);
       grid.append(field);
@@ -913,10 +918,10 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
         updateRange();endInput.reportValidity();return;
       }
       const state = getState();
-      const saved = { ...item, ...values, owner: scheduleOwner(values.owner), note: values.note.trim(), id: item?.id ?? crypto.randomUUID() };
+      const saved = { ...item, ...values, owner: scheduleOwner(values.owner), note: values.note.trim(), location: values.location.trim(), id: item?.id ?? crypto.randomUUID() };
       if(saved.endDate===saved.date)delete saved.endDate;
       const entries = Array.isArray(state.schedule) ? state.schedule : [];
-      if(draft&&entries.some(e=>e.date===saved.date&&scheduleEndDate(e)===scheduleEndDate(saved)&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&scheduleOwner(e.owner)===saved.owner&&(e.note||'')===saved.note)){
+      if(draft&&entries.some(e=>e.date===saved.date&&scheduleEndDate(e)===scheduleEndDate(saved)&&e.title===saved.title&&(e.time||'')===saved.time&&e.category===saved.category&&scheduleOwner(e.owner)===saved.owner&&(e.note||'')===saved.note&&(e.location||'')===saved.location)){
         alert('이미 동일한 일정이 등록되어 있어요.');dialog.close();redraw();return;
       }
       state.schedule = item ? entries.map(event => event.id === item.id ? saved : event) : [...entries, saved];

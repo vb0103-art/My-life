@@ -310,6 +310,7 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 .upcoming-dday { background: white; border: 1px solid var(--planner-line); color: var(--category-ink,#3f3797); white-space: nowrap; }
 .upcoming-title { font-size: clamp(21px, 5vw, 27px); line-height: 1.3; margin: 13px 0 11px; letter-spacing: -.045em; color: var(--ink); overflow-wrap: anywhere; }
 .upcoming-date, .upcoming-time { display: flex; align-items: center; gap: 7px; margin: 5px 0; color: var(--muted); font-size: 14px; }
+.upcoming-location { min-width: 0; margin-left: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upcoming-date svg, .upcoming-time svg, .upcoming-nav svg, .upcoming-empty > svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--category-ink,var(--planner-accent)); }
 .upcoming-note { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 10px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .upcoming-detail { margin-top: 12px; padding: 7px 11px; min-height: 36px; font-size: 13px; border: 1px solid var(--planner-line); border-radius: 9px; color: var(--category-ink,var(--planner-accent)); background: white; font-weight: 700; }
@@ -718,8 +719,8 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       const time = element('p','upcoming-time');
       time.innerHTML = plannerIcon('clock');
       time.append(element('span','',scheduleEndDate(item)!==item.date?(item.time?'시작 '+item.time:'기간 일정'):(item.time||'종일')));
+      if (item.location) time.append(element('span','upcoming-location',item.location));
       panel.append(metadata,eventTitle,when,time);
-      if (item.location) panel.append(element('p','upcoming-note',item.location));
       if (item.note) panel.append(element('p','upcoming-note',item.note));
       panel.append(button('일정 보기',()=>openDate(ongoing?todayKey:item.date,scheduleOwner(item.owner)),'upcoming-detail'));
       content.replaceChildren(panel);

@@ -837,7 +837,7 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       ['시작일', 'date', 'date', date],
       ['종료일', 'endDate', 'date', initial ? scheduleEndDate(initial) : date],
       ['시작 시간 (선택)', 'time', 'time', initial?.time ?? ''],
-      ['위치 (선택)', 'location', 'text', initial?.location ?? ''],
+      ['위치:', 'location', 'text', initial?.location ?? ''],
       ['대상', 'owner', 'select', initial ? scheduleOwner(initial.owner) : scheduleOwner(initialOwner)],
       ['분류', 'category', 'select', initial?.category ?? initialCategory],
       ['메모 (선택)', 'note', 'textarea', initial?.note ?? ''],

@@ -172,6 +172,21 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
   background: white; color: var(--ink); border-radius: 10px;
 }
 .calendar-control svg { width: 16px; height: 16px; }
+.calendar-select {
+  width: auto; min-width: 0; min-height: 38px; height: 38px; margin: 0; padding: 4px 24px 4px 9px;
+  border: 1px solid var(--planner-line); border-radius: 10px; background: #fff; color: var(--ink);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.calendar-year { min-width: 88px; }
+.calendar-month { min-width: 68px; }
+@media(max-width:420px) {
+  .calendar-controls { gap: 3px; }
+  .calendar-select { font-size: 13px; padding-left: 6px; padding-right: 19px; }
+  .calendar-year { min-width: 78px; }
+  .calendar-month { min-width: 60px; }
+  .calendar-control { width: 32px; min-height: 36px; }
+  .calendar-today { width: auto; padding-inline: 6px; }
+}
 .calendar-today { width: auto; padding: 4px 8px; font-size: 13px; }
 .month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
 .calendar-week {grid-column:1 / -1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(2,13px) 11px;column-gap:3px;row-gap:1px;isolation:isolate;min-width:0;}
@@ -701,15 +716,40 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     const panel = element('section', 'planner-card calendar-card');
     const toolbar = element('div', 'calendar-toolbar');
     const controls = element('div', 'calendar-controls');
-    controls.append(
-      button('이전 달', () => shiftMonth(-1, '#month-prev'), 'calendar-control', 'previous', true),
-      button('오늘', () => { selected = today; month = today.slice(0, 7); redraw('#month-today'); }, 'calendar-control calendar-today'),
-      button('다음 달', () => shiftMonth(1, '#month-next'), 'calendar-control', 'next', true),
-    );
-    ['month-prev', 'month-today', 'month-next'].forEach((id, index) => { controls.children[index].id = id; });
-    const monthHeading = element('h3', '', monthTitle.format(first));
-    monthHeading.setAttribute('aria-live', 'polite');
-    toolbar.append(monthHeading, controls);
+    const previousButton = button('이전 달', () => shiftMonth(-1, '#month-prev'), 'calendar-control', 'previous', true);
+    previousButton.id = 'month-prev';
+    const yearSelect = element('select', 'calendar-select calendar-year');
+    yearSelect.id = 'calendar-year';
+    yearSelect.setAttribute('aria-label', '연도 선택');
+    const currentYear = first.getFullYear();
+    for (let year = Math.min(currentYear, new Date().getFullYear()) - 10; year <= Math.max(currentYear, new Date().getFullYear()) + 10; year++) {
+      const option = element('option', '', year + '년');
+      option.value = String(year);
+      option.selected = year === currentYear;
+      yearSelect.append(option);
+    }
+    const monthSelect = element('select', 'calendar-select calendar-month');
+    monthSelect.id = 'calendar-month';
+    monthSelect.setAttribute('aria-label', '월 선택');
+    for (let value = 1; value <= 12; value++) {
+      const option = element('option', '', value + '월');
+      option.value = String(value).padStart(2, '0');
+      option.selected = value === first.getMonth() + 1;
+      monthSelect.append(option);
+    }
+    const changeCalendarMonth = () => {
+      month = yearSelect.value + '-' + monthSelect.value;
+      selected = month + '-01';
+      redraw('#calendar-month');
+    };
+    yearSelect.addEventListener('change', changeCalendarMonth);
+    monthSelect.addEventListener('change', changeCalendarMonth);
+    const todayButton = button('오늘', () => { selected = today; month = today.slice(0, 7); redraw('#month-today'); }, 'calendar-control calendar-today');
+    todayButton.id = 'month-today';
+    const nextButton = button('다음 달', () => shiftMonth(1, '#month-next'), 'calendar-control', 'next', true);
+    nextButton.id = 'month-next';
+    controls.append(previousButton, yearSelect, monthSelect, todayButton, nextButton);
+    toolbar.append(controls);
     const grid = element('div', 'month-grid');
     weekdayNames.forEach((name,index) => {const label=element('span', 'weekday', name);label.dataset.weekday=index;grid.append(label);});
     const start = weekStart(first);

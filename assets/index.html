@@ -320,8 +320,11 @@ main { max-width: 1180px; padding: 19px 16px 112px; background: transparent; }
 /* Final schedule-dialog layout override: keep two equal columns on mobile too. */
 dialog.schedule-dialog form > .dialog-fields {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  column-gap: 10px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  column-gap: 8px !important;
   row-gap: 8px !important;
   align-items: start !important;
 }
@@ -352,7 +355,11 @@ dialog.schedule-dialog form > .dialog-fields > .dialog-field > textarea {
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
+  min-height: 42px !important;
   height: 42px !important;
+  padding: 6px 5px !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
   box-sizing: border-box !important;
 }
 dialog.schedule-dialog form > .dialog-fields > .dialog-field > textarea {
@@ -904,8 +911,11 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
     // Inline important styles avoid later mobile stylesheet rules reflowing the fields.
     grid.style.setProperty('display', 'grid', 'important');
     grid.style.setProperty('grid-template-columns', 'minmax(0, 1fr) minmax(0, 1fr)', 'important');
-    grid.style.setProperty('column-gap', '10px', 'important');
+    grid.style.setProperty('column-gap', '8px', 'important');
     grid.style.setProperty('row-gap', '8px', 'important');
+    grid.style.setProperty('width', '100%', 'important');
+    grid.style.setProperty('min-width', '0', 'important');
+    grid.style.setProperty('box-sizing', 'border-box', 'important');
     for (const [label, key, type, value] of fields) {
       const field = element('label', 'dialog-field field-' + key, label);
       const column = key === 'date' || key === 'time' ? '1' : key === 'endDate' || key === 'location' ? '2' : '1 / -1';
@@ -936,6 +946,10 @@ function createPlanner({ getState, save, trips, navigate, openTrip, syncGithub }
       input.style.setProperty('max-width', '100%', 'important');
       input.style.setProperty('box-sizing', 'border-box', 'important');
       input.style.setProperty('height', type === 'textarea' ? 'auto' : '42px', 'important');
+      input.style.setProperty('min-height', type === 'textarea' ? '76px' : '42px', 'important');
+      input.style.setProperty('font-size', '14px', 'important');
+      input.style.setProperty('padding', '6px 5px', 'important');
+      input.style.setProperty('line-height', '1.2', 'important');
       if (type === 'textarea') input.style.setProperty('min-height', '76px', 'important');
       field.append(input);
       grid.append(field);
